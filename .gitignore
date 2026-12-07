@@ -2,3 +2,4 @@ _old/
 voice/
 .claude/
 __pycache__/
+node_modules/

@@ -5,13 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06080d">
 <title>احكيلنا حكايتك | حكايا القنديل</title>
+<meta name="description" content="احكيلنا حكايتك بصوتك أو بالكتابة، وممكن تصير حلقة من حكايا القنديل. بلا اسمك، ومنغيّر الأسماء والأماكن.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="حكايا القنديل">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:url" content="https://hakaya-alqandeel.vercel.app/">
+<meta property="og:title" content="احكيلنا حكايتك | حكايا القنديل">
+<meta property="og:description" content="حكايتك ممكن تصير حلقة من حكايا القنديل. احكيها بصوتك أو بالكتابة.">
+<meta property="og:image" content="https://hakaya-alqandeel.vercel.app/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="بطل حكايا القنديل بزقاق قديم بالليل، والقنديل ضاوي">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="media/alley_tall.webp" media="(max-aspect-ratio:9/10)">
+<link rel="preload" as="image" href="media/alley_wide.webp" media="(min-aspect-ratio:9/10)">
 <link rel="preload" as="image" href="media/hero_point.webp">
 <style>
 /* v4 (2026-12-07): STORYBOARD_v4.html as ONE trip with no cuts: alley -> the camera rises, a spark leaves the lantern
    and becomes the dot -> the dot walks the alleys -> we zoom into the dot -> the door opens with the scroll -> we fly
    through the doorway into the warm room. Smooth: only transform/opacity move, small canvases, nothing full-screen blurred. */
 @font-face{font-family:Beiruti;src:url("media/beiruti.woff") format("woff"),url("../Beiruti.ttf") format("truetype");font-weight:200 900;font-display:swap}
-:root{--bar:0px;color-scheme:dark;--night:#06080d;--warm:#1a110a;--card:#211912;--line:#4a3a28;--ink:#fbf1de;--soft:#d8c7aa;--gold:#f2b544;--flame:#ffd98a;--olive:#7d8b55;--bad:#e0604a}
+:root{--bar:0px;color-scheme:dark;--night:#06080d;--warm:#1a110a;--card:#211912;--line:#4a3a28;--ink:#fbf1de;--soft:#e8dbc3;--gold:#f2b544;--flame:#ffd98a;--olive:#7d8b55;--bad:#e0604a}
 /* the part of the screen that Chrome's bar covers when it shows: words at the bottom stay above it */
 @supports (height:1svh){:root{--bar:calc(100lvh - 100svh)}}
 *{box-sizing:border-box;min-width:0}
@@ -28,8 +42,11 @@ img{user-select:none;-webkit-user-drag:none}
 :focus-visible{outline:3px solid var(--flame);outline-offset:3px}
 .test{font-size:15px;color:#ffcf8a;border:1px dashed #ffcf8a88;border-radius:10px;padding:8px 10px}
 
+/* «احكي حكايتك هلّق»: top left once the alley is gone, straight to the room for whoever is in a hurry */
+#skip{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:50;min-height:48px;padding:6px 18px;border-radius:999px;border:1px solid #f2b54499;background:#06080dd9;color:var(--flame);font-size:18px;font-weight:800;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#skip.on{opacity:1;visibility:visible}
 /* sound button: top right (the lantern lives top left) */
-#snd{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:50;min-width:48px;min-height:48px;padding:6px 12px;border-radius:999px;border:1px solid #ffffff2a;background:#06080dcc;color:var(--soft);font-size:20px;cursor:pointer}
+#snd{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:50;display:inline-flex;align-items:center;gap:6px;min-width:48px;min-height:48px;padding:6px 16px;border-radius:999px;border:1px solid #ffffff3a;background:#06080dd9;color:var(--soft);font-size:18px;font-weight:800;cursor:pointer}
 #snd[aria-pressed=true]{color:var(--flame);border-color:#f2b54477}
 
 /* ---------- picture that covers its box, the same geometry for every layer ---------- */
@@ -37,9 +54,11 @@ img{user-select:none;-webkit-user-drag:none}
 .cover>img,.cover>picture>img{position:absolute;inset:0;width:100%;height:100%}
 
 /* ---------- the trip: one camera that never cuts ---------- */
-#trip{position:relative;z-index:2;height:740vh}
+#trip{position:relative;z-index:2;height:740vh;pointer-events:none}   /* it lies over the top of the room: taps go through it */
 #stops{position:absolute;inset:0;pointer-events:none}#stops i{position:absolute;left:0;width:1px;height:1px}
-#trip .cam{position:sticky;top:0;height:100vh;overflow:hidden;background:#05070c}
+#trip .cam{position:sticky;top:0;height:100vh;overflow:hidden;background:#05070c;pointer-events:none}   /* the faded door stayed over the room's buttons and took every tap */
+#alley{pointer-events:auto}
+[hidden]{display:none!important}
 .layer{position:absolute;inset:0;overflow:hidden}
 
 /* 1-4. the alley */
@@ -48,7 +67,7 @@ img{user-select:none;-webkit-user-drag:none}
 #alley .bg img{object-fit:cover}
 #night{position:absolute;inset:0;z-index:3;pointer-events:none;--r:-40vmax;--lpx:20vw;--lpy:12vh;
   background:radial-gradient(circle at var(--lpx) var(--lpy),rgba(3,5,10,0) 0,rgba(3,5,10,0) var(--r),rgba(3,5,10,.84) calc(var(--r) + 40vmax))}
-#veil{position:absolute;inset:0;z-index:20;background:#000;pointer-events:none;transition:opacity 1.6s ease}
+#veil{position:absolute;inset:0;z-index:20;background:#000;pointer-events:none;transition:opacity .7s ease}
 #rain{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 .lampwrap{z-index:5;pointer-events:none}
 #lamp{position:absolute;left:var(--lx);top:var(--ly);height:var(--lh);aspect-ratio:.4598;transform:translateX(-50%);pointer-events:auto;cursor:pointer;border:0;padding:0;background:none;border-radius:16px}
@@ -67,7 +86,7 @@ img{user-select:none;-webkit-user-drag:none}
 @keyframes breathe{50%{opacity:.32}}
 @keyframes flick{0%,100%{opacity:.9}20%{opacity:.8}35%{opacity:.95}50%{opacity:.84}70%{opacity:.97}85%{opacity:.86}}
 /* our character */
-.rig{position:absolute;aspect-ratio:.5604}
+.rig{position:absolute;aspect-ratio:.5604;pointer-events:none}   /* his pictures are shown one by one with visibility, so a hidden alley kept them (and their taps) over the room */
 .rig .inner{position:absolute;inset:0;transform-origin:50% 100%;animation:breath 4.4s ease-in-out infinite}
 .rig img{position:absolute;visibility:hidden}
 .rig .p{inset:0;width:100%;height:100%}
@@ -80,13 +99,15 @@ img{user-select:none;-webkit-user-drag:none}
 #alley .rig{z-index:2;bottom:0;height:min(64vh,128vw);left:50%;transform:translateX(-38%)}
 @media (min-aspect-ratio:9/10){#alley .rig{height:84vh;left:48%;transform:none}}
 /* the words he says */
-.say{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:70px max(5vw,18px) calc(max(26px,env(safe-area-inset-bottom)) + var(--bar));text-align:center;pointer-events:none;
+.say{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:70px max(5vw,18px) calc(max(26px,env(safe-area-inset-bottom)) + var(--bar) + 50px);text-align:center;pointer-events:none;
   background:linear-gradient(0deg,#03050ad9 0%,#03050a99 55%,transparent 100%)}
 .say p{font-weight:800;font-size:clamp(28px,7vw,44px);line-height:1.3;color:#fff;text-shadow:0 2px 10px #000;max-width:20em;margin-inline:auto;transition:opacity .25s}
+.say .kicker{font-size:24px;font-weight:800;color:var(--flame);text-shadow:0 1px 8px #000;margin-bottom:10px;line-height:1.3}
+.say .kicker span{display:block;font-size:18px;font-weight:400;color:#fbf1dee6}
 .say small{display:block;margin-top:8px;font-size:18px;color:var(--flame);opacity:0;transition:opacity .6s}
 .say small.on{opacity:1;animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{opacity:.55}}
-#down{position:absolute;z-index:7;left:50%;bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--bar));transform:translateX(-50%);color:var(--flame);font-size:18px;font-weight:800;opacity:0;transition:opacity .8s;text-decoration:none;padding:6px 18px;pointer-events:none}
+#down{position:absolute;z-index:7;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--bar));transform:translateX(-50%);display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:2px solid #f2b544aa;background:#06080dcc;color:var(--flame);font-size:28px;font-weight:800;line-height:1;opacity:0;transition:opacity .8s;text-decoration:none;pointer-events:none}
 #down.on{opacity:1;pointer-events:auto;animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{50%{transform:translate(-50%,6px)}}
 
@@ -186,8 +207,8 @@ img{user-select:none;-webkit-user-drag:none}
 #pChoose.all .dialect,#pChoose.all .safe{opacity:1}
 #panel>.pane:not([hidden]){animation:paneIn .5s cubic-bezier(.2,.8,.3,1) both}
 @keyframes paneIn{from{opacity:0;transform:translateY(16px)}}
-.dialect{color:var(--soft);font-size:19px;text-align:center}
-.safe{color:var(--soft);font-size:17px;text-align:center}
+.dialect{color:var(--soft);font-size:20px;text-align:center}
+.safe{color:var(--soft);font-size:18px;text-align:center}
 /* a clear way back (Mohammed 2026-12-07: «if I press one of the options, I cannot go back») */
 .back{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:8px 22px;border-radius:999px;border:1px solid #ffffff40;background:#00000066;color:var(--ink);font:inherit;font-size:20px;font-weight:800;cursor:pointer}
 .back:hover{border-color:var(--gold);color:var(--flame)}
@@ -197,22 +218,22 @@ img{user-select:none;-webkit-user-drag:none}
 #rec.on{background:#c0392b;box-shadow:0 0 0 calc(var(--lv,0)*26px) #c0392b44}
 #recT{font-size:24px;font-weight:800;direction:ltr}
 #helpQ{min-height:1.6em;color:var(--flame);font-size:22px;text-align:center;transition:opacity .4s}
-.tips{color:var(--soft);font-size:17px;text-align:center}
+.tips{color:var(--soft);font-size:18px;text-align:center}
 audio{width:100%}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 /* write (v3) */
-.dots{display:flex;gap:8px;align-items:center;color:var(--soft);font-size:16px}
+.dots{display:flex;gap:8px;align-items:center;color:var(--soft);font-size:18px}
 .dots i{height:6px;width:38px;border-radius:6px;background:#ffffff26}
 .dots i.on{background:var(--gold)}
 .q{font-size:clamp(26px,5.6vw,32px);font-weight:800}
 .q small{display:block;font-size:19px;font-weight:400;color:var(--soft);margin-top:2px}
 textarea{width:100%;min-height:160px;resize:vertical;padding:16px;border-radius:16px;border:1px solid #ffffff24;background:#0c0907cc;font-size:21px;line-height:1.7}
 textarea.bad{border-color:var(--bad)}
-.meter{display:grid;gap:6px;font-size:16px;color:var(--soft)}
+.meter{display:grid;gap:6px;font-size:18px;color:var(--soft)}
 .bar{height:8px;border-radius:6px;background:#ffffff14;overflow:hidden}
 .bar span{display:block;height:100%;width:0;background:var(--olive);transition:width .3s}
 .bar span.warn{background:var(--gold)}.bar span.over{background:var(--bad)}
-.warnmsg{color:#ffc2b4;font-size:17px;min-height:1.2em}
+.warnmsg{color:#ffc2b4;font-size:18px;min-height:1.2em}
 .flyword{position:fixed;left:0;top:0;z-index:60;pointer-events:none;font-weight:800;font-size:24px;color:var(--flame);text-shadow:0 0 12px #f2b544;white-space:nowrap;will-change:transform,opacity}
 .flyspark{position:fixed;left:0;top:0;z-index:60;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;pointer-events:none;will-change:transform,opacity;
   background:radial-gradient(circle,#fffdf2 0,#fffdf2 7%,rgba(255,225,110,.95) 14%,rgba(255,180,50,.35) 38%,rgba(255,160,40,0) 68%)}
@@ -221,11 +242,11 @@ textarea.bad{border-color:var(--bad)}
 .drop.over{border-color:var(--gold);background:#f2b5440f}
 .paper{display:flex;gap:14px;align-items:center;background:#f4ead6;color:#2a1d10;border-radius:10px;padding:16px 18px;box-shadow:0 6px 20px #0007;transform:rotate(-1.5deg)}
 .paper b{font-size:21px;word-break:break-all}
-.paper span{font-size:17px;opacity:.75}
+.paper span{font-size:18px;opacity:.75}
 /* last step */
 .field{display:grid;gap:6px}
-.field label{font-size:17px;color:var(--soft)}
-input[type=email]{min-height:56px;padding:10px 16px;border-radius:16px;border:1px solid #ffffff24;background:#0c0907cc;font-size:18px;direction:ltr;text-align:right}
+.field label{font-size:18px;color:var(--soft)}
+#contact{min-height:56px;padding:10px 16px;border-radius:16px;border:1px solid #ffffff24;background:#0c0907cc;font-size:18px;direction:ltr;text-align:right}
 .check{display:flex;gap:12px;align-items:flex-start;font-size:18px}
 .check input{width:26px;height:26px;flex:none;margin-top:4px;accent-color:var(--gold)}
 /* sent: where my story is (the dot again) */
@@ -233,21 +254,33 @@ input[type=email]{min-height:56px;padding:10px 16px;border-radius:16px;border:1p
 .mini canvas{position:absolute;inset:0;width:100%;height:100%}
 .track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
 .track::before{content:"";position:absolute;top:13px;right:10%;left:10%;height:3px;background:#ffffff26}
-.track li{position:relative;display:grid;justify-items:center;gap:6px;font-size:15px;color:var(--soft);text-align:center}
+.track li{position:relative;display:grid;justify-items:center;gap:6px;font-size:16px;color:var(--soft);text-align:center}
 .track li::before{content:"";width:26px;height:26px;border-radius:50%;background:#2a2118;border:2px solid #ffffff40;z-index:1;transition:background .5s,box-shadow .5s}
 .track li.on{color:var(--flame);font-weight:800}
 .track li.on::before{background:var(--gold);border-color:var(--flame);box-shadow:0 0 16px 4px #f2b54488}
 .ticket{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:8px}
 .ticket.skip{background:linear-gradient(160deg,#3b2a12,#211912);border-color:var(--gold)}
 .price{font-size:36px;font-weight:800}
-footer{position:relative;z-index:1;color:var(--soft);font-size:16px;border-top:1px solid var(--line);background:var(--night)}
+#eps{position:relative;z-index:1;background:linear-gradient(180deg,#140c06,#0b0906);padding:40px max(5vw,18px) 50px;display:grid;gap:12px;justify-items:center;text-align:center}
+#eps h2{font-size:clamp(30px,7vw,40px);color:var(--flame);line-height:1.2}
+.epsub{color:var(--soft);font-size:19px}
+.eplist{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:620px;margin-top:8px}
+.ep{position:relative;display:grid;border-radius:18px;overflow:hidden;border:1px solid #f2b54455;background:#1c140b;color:var(--ink);text-decoration:none;text-align:start}
+.ep img{width:100%;height:auto;aspect-ratio:480/512;object-fit:cover;display:block}
+.ep span{padding:10px 12px 14px;font-size:17px;line-height:1.45}
+.ep b{display:block;font-size:22px;color:var(--flame)}
+.ep i{position:absolute;top:10px;left:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#000a;color:#fff;font-style:normal;font-size:18px}
+.ep:hover{border-color:var(--gold)}
+.sentmsg{color:var(--soft);font-size:19px;text-align:center}
+footer{position:relative;z-index:1;color:var(--soft);font-size:17px;border-top:1px solid var(--line);background:var(--night)}
 footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);display:grid;gap:6px}
 @media (prefers-reduced-motion:reduce){.rig,.rig .inner,.halo,#lamp::before,#down.on,#room .fire,#tl .glow,.say small.on,.choice,.choice .ic,.choice::after,#panel>.pane{animation:none!important}.choice,#pChoose .dialect,#pChoose .safe{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
 
-<button id="snd" type="button" aria-pressed="false" aria-label="الصوت">🔈</button>
+<button id="skip" type="button">احكي حكايتك هلّق ←</button>
+<button id="snd" type="button" aria-pressed="false" aria-label="الصوت">🔇 صوت</button>
 
 <!-- 1-6: one camera, no cuts -->
 <section id="trip" aria-label="احكيلنا حكايتك">
@@ -260,8 +293,8 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
     <div id="night"></div>
     <canvas id="rain" aria-hidden="true"></canvas>
     <div class="cover lampwrap" id="lampwrap"><button id="lamp" type="button" aria-label="ضوّي القنديل"><span class="halo"></span><img class="off" src="media/lantern_off.webp" alt=""><img class="on" src="media/lantern_on.webp" alt=""></button></div>
-    <div class="say"><p id="sayA">ممكن تضوّيلي الضو؟ هونيك، فوق</p><small id="tapHint" class="on">🔊 اكبس عالشاشة لتسمع صوته</small></div>
-    <a id="down" href="#trip">↓ انزل</a>
+    <div class="say"><p class="kicker">احكيلنا حكايتك <span>حكايتك ممكن تصير حلقة من حكايا القنديل</span></p><p id="sayA">ممكن تضوّيلي الضو؟ هونيك، فوق</p><small id="tapHint" class="on">🔊 اكبس عالشاشة لتسمع صوته</small></div>
+    <a id="down" href="#trip" aria-label="انزل لتحت">↓</a>
   </div>
 
   <!-- 5 the yellow dot -->
@@ -313,7 +346,7 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
       <button class="choice" type="button" data-go="pWrite" data-w="3"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></span>اكتبها</button>
       <button class="choice" type="button" data-go="pPdf" data-w="7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span>ابعت ملف PDF</button>
       <p class="dialect">احكيها بلهجتك، متل ما بتحكيها لأخوك.</p>
-      <p class="safe">بلا اسمك وبلا رقمك. منغيّر الأسماء والأماكن.</p>
+      <p class="safe">ما منحطّ اسمك بالحلقة. منغيّر الأسماء والأماكن.</p>
     </div>
 
     <!-- voice -->
@@ -342,8 +375,8 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
       <button class="back" type="button" data-go="pChoose">→ رجوع</button>
       <div class="dots" id="dots"><i class="on"></i><i></i><i></i><span id="dotTxt">1 من 3</span></div>
       <p class="q" id="wq">بداية القصة<small>شو الموقف اللي صار؟ بدون أسماء حقيقية.</small></p>
-      <textarea id="txt" aria-label="اكتب هون" placeholder="مثلاً: كان في ولد بالحارة كل يوم…"></textarea>
-      <div class="meter"><div class="row"><span id="secTxt">حكايتك هلّق 0 ثانية من 60</span><span id="wTxt">0 كلمة</span></div><div class="bar"><span id="bar"></span></div></div>
+      <textarea id="txt" maxlength="12000" aria-label="اكتب هون" placeholder="مثلاً: كان في ولد بالحارة كل يوم…"></textarea>
+      <div class="meter"><div class="row"><span id="secTxt">احكي براحتك، ما في حد.</span><span id="wTxt">0 كلمة</span></div></div>
       <p class="warnmsg" id="warn" role="alert"></p>
       <div class="row"><button class="btn ghost" id="wBack" type="button" disabled>رجوع</button><button class="btn" id="wNext" type="button" disabled>كمّل</button></div>
     </div>
@@ -352,7 +385,7 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
     <div class="pane" id="pPdf" hidden>
       <button class="back" type="button" data-go="pChoose">→ رجوع</button>
       <h3>ابعت ملف PDF</h3>
-      <label class="drop" id="drop" for="pdf">📄 حطّ الملف هون، أو اكبس لتختاره<br><small style="color:var(--soft);font-size:16px">PDF بس، لحد 10 ميغا</small></label>
+      <label class="drop" id="drop" for="pdf">📄 حطّ الملف هون، أو اكبس لتختاره<br><small style="color:var(--soft);font-size:18px">PDF بس، لحد 4 ميغا</small></label>
       <input type="file" id="pdf" accept="application/pdf,.pdf" hidden>
       <p class="warnmsg" id="pdfWarn" role="alert"></p>
       <div id="paper" class="paper" hidden><span style="font-size:38px">📄</span><div><b id="pdfName"></b><br><span id="pdfPages"></span></div></div>
@@ -363,9 +396,11 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
     <div class="pane" id="pLast" hidden>
       <button class="back" type="button" id="lastBack">→ رجوع</button>
       <h3>آخر خطوة</h3>
-      <div class="field"><label for="email">الإيميل (إذا بدك)، لنخبّرك لما تنزل حكايتك</label><input type="email" id="email" autocomplete="email" placeholder="name@example.com"></div>
+      <div class="field"><label for="contact">رقم واتساب أو إيميل (إذا بدك)، لنخبّرك لما تنزل حكايتك</label><input type="text" id="contact" autocomplete="off" placeholder="رقمك أو إيميلك" maxlength="120"></div>
+      <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <label class="check"><input type="checkbox" id="consent"> <span>هالحكاية حكايتي، وموافق تنشروها، وتغيّروا تفاصيلها لتحموني، وترسموها بستايل حكايا القنديل مع بطلها.</span></label>
       <button class="btn" type="button" id="send" disabled>ابعت حكايتك</button>
+      <p class="warnmsg" id="sendWarn" role="alert"></p>
     </div>
 
     <!-- sent -->
@@ -373,16 +408,25 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
       <h3>✓ وصلت حكايتك</h3>
       <div class="mini"><canvas id="miniC" role="img" aria-label="شرارة حكايتك وقفت عند أول محطة: وصلت"></canvas></div>
       <ol class="track" id="track" aria-label="وين صارت حكايتي"><li>وصلت</li><li>انقرأت</li><li>انختارت</li><li>عم تنرسم</li><li>نزلت</li></ol>
-      <p class="test" id="sentNote">تجربة: لسّا ما في مكان توصلك عليه الحكايات (بتقرّر بعدين: إيميل أو واتساب)، فهالحكاية بقيت على هالجهاز بس.</p>
-      <div class="ticket skip"><h3 style="color:var(--ink);font-size:26px">بدك تتقدّم عالدور؟</h3><p class="price">$10</p><p>حكايتك بتطلع قبل الدور، بعد ما نقبلها.</p><button class="btn" type="button" disabled>تقدّم عالدور</button><p class="test">تجربة: الدفع لسا مش شغّال.</p></div>
+      <p class="sentmsg">منقرأ كل حكاية بإيدنا. إذا تركتلنا رقمك أو إيميلك، منخبّرك لما تنزل.</p>
+      <a class="btn ghost" href="#eps">بينما ناطر، شوف حلقاتنا ↓</a>
     </div>
+  </div>
+</section>
+
+<section id="eps" aria-labelledby="epsT">
+  <h2 id="epsT">شوف حلقاتنا</h2>
+  <p class="epsub">كل حلقة حكاية، وبطلنا هو اللي بيعمل الخير فيها.</p>
+  <div class="eplist">
+    <a class="ep" href="https://www.facebook.com/reel/2303711287145357/" target="_blank" rel="noopener"><img src="media/ep_notebook.webp" alt="بطلنا عند باب المكتبة تحت المطر، وقدّامه دفتر" loading="lazy" width="480" height="512"><span><b>الدفتر</b>خطف دفتر من المكتبة وهرب… ليش صاحبها تركه يروح؟</span><i>▶</i></a>
+    <a class="ep" href="https://www.facebook.com/reel/29428842740081593/" target="_blank" rel="noopener"><img src="media/ep_loaf.webp" alt="بطلنا الخبّاز بيحطّ رغيف عالشبّاك وولد مخبّى" loading="lazy" width="480" height="512"><span><b>رغيف النافذة</b>ولد بيسرق رغيف كل يوم… شو عمل الخبّاز؟</span><i>▶</i></a>
   </div>
 </section>
 
 <footer><div class="wrap">
   <p>حكايا القنديل حكايات للعيلة كلها، فمنختار القصص اللي بتناسب كل الأعمار.</p>
   <p>بطل حكايا القنديل هو اللي بيعمل الخير بكل حلقة، ومنغيّر التفاصيل لنحمي صاحب الحكاية.</p>
-  <p style="font-size:14px;opacity:.75">الأصوات طبيعية (CC0): Zepp2010، zidzid، Nivatius، beskhu.</p>
+  <p style="font-size:14px;opacity:.75">الأصوات طبيعية (CC0): Zepp2010، zidzid، Nivatius، beskhu، ssierra1202.</p>
 </div></footer>
 
 <script>
@@ -432,7 +476,7 @@ function openSound(){
   for(const [k,u] of [['rain','light_rain_loop'],['fire','lantern_crackle_loop'],['dawn','dawn_birds_loop']])
     load(k,'media/'+u+'.mp3').then(b=>{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(master);s.start();AMB[k]=g;ambTick()}).catch(()=>{});
 }
-function setSound(on){soundOn=on;$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'🔊':'🔈';
+function setSound(on){soundOn=on;$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'🔊 صوت':'🔇 صوت';
   if(AC){if(on&&AC.state==='suspended')AC.resume();master.gain.setTargetAtTime(on?1:0,AC.currentTime,.08)}}
 $('snd').addEventListener('click',e=>{e.stopPropagation();openSound();setSound(!soundOn)});
 let zone='rain',duck=1;
@@ -522,6 +566,7 @@ function welcome(){
       end:()=>{rigA.set('base');setTimeout(()=>rigA.nod(),250);sayDown()}})});
 }
 $('down').addEventListener('click',e=>{e.preventDefault();goStop(1);jumpTo(1)});
+const skipB=$('skip');skipB.addEventListener('click',()=>{const l=STOPS.length-1;goStop(l);jumpTo(l)});
 
 /* ---------- rain (only while the alley is on screen) ---------- */
 const rc=$('rain'),rx=rc.getContext('2d');let rainVis=true,rainLoop=0;
@@ -693,6 +738,7 @@ function frame(now){
   }else{warm.style.opacity='0';if(camGone){camGone=false;cam.style.visibility='visible'}cam.style.opacity='1'}
   /* sound and the room */
   if(!sentDone)setZone(s<B1+.3?'rain':'fire');
+  skipB.classList.toggle('on',s>A1*.6&&s<D1);
   if(s>=E1-.12&&!asked3)askHow();
   if(s>B1-1.2&&!doorLoading)loadDoor();
   if(busy||Math.abs(s-lastS)>1e-5){lastS=s;loop=requestAnimationFrame(frame)}
@@ -793,11 +839,11 @@ function recLoop(now=performance.now()){
 $('rec').addEventListener('click',()=>{if(!AC)firstTap();if(mr&&mr.state==='recording')recOff();else recOn()});
 $('recAgain').addEventListener('click',()=>{recBlob=null;$('recDone').hidden=true;$('recBox').hidden=false;$('recT').textContent='0:00 / 3:00'});
 $('recKeep').addEventListener('click',toLast);
-$('recFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;recBlob=f;$('recPlay').src=URL.createObjectURL(f);$('recFail').hidden=true;$('recDone').hidden=false;rigR.nod()});
+$('recFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>MAXF){alert('ملف الصوت أكبر من 4 ميغا. سجّل رسالة أقصر.');return}recBlob=f;$('recPlay').src=URL.createObjectURL(f);$('recFail').hidden=true;$('recDone').hidden=false;rigR.nod()});
 
 /* ---------- 8b. write: the 3 questions, minute meter, banned words (from v3) ---------- */
 const QS=[['بداية القصة','شو الموقف اللي صار؟ بدون أسماء حقيقية.','مثلاً: كان في ولد بالحارة كل يوم…'],['نقطة التحوّل','شو اللحظة اللي غيّرت كل شي؟','مثلاً: بيوم من الأيام شاف…'],['العبرة','شو الرسالة اللي بدك الناس تتعلّمها؟','مثلاً: تعلّمت إنو…']];
-const WPS=1.5,LIMIT=60,MAXS=66,ans=['','',''];let step=0,prevCount=0;
+const ans=['','',''];let step=0,prevCount=0;
 const norm=s=>s.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 const BAN=['اغتصاب','اغتصب','اغتصبها','اغتصبه','يغتصب','تحرش','مخدرات','مخدر','حشيش','كوكايين','هيروين','كريستال','بوليس','شرطه','الشرطه','مطارده','مطاردات','يطارد','طارد','طاردته','طاردتهم'];
 const banned=s=>{for(let w of norm(s).split(/[\s،,.!؟?؛:"'()\-]+/)){if(!w)continue;const f=[w,w.replace(/^(و|ف|ب|ل|ك)/,''),w.replace(/^(وال|فال|بال|لل|كال|ال)/,'')];if(f.some(x=>BAN.includes(x)))return true}return false};
@@ -805,15 +851,15 @@ const count=s=>s.trim().split(/\s+/).filter(Boolean).length;
 const totalWords=()=>ans.reduce((a,s)=>a+count(s),0);
 const txt=$('txt');
 function check(){
-  const w=totalWords(),sec=Math.round(w/WPS);
-  $('secTxt').textContent='حكايتك هلّق '+sec+' ثانية من '+LIMIT;$('wTxt').textContent=w+' كلمة';
-  $('bar').style.width=Math.min(100,sec/MAXS*100)+'%';$('bar').className=sec>MAXS?'over':sec>LIMIT?'warn':'';
-  let msg='';if(banned(ans[step]))msg='هالحكاية ما بتناسب حكايا القنديل، لأنها لكل العيلة. جرّب حكاية تانية.';else if(sec>MAXS)msg='حكايتك صارت أطول من دقيقة. قصّرها شوي لتكمّل.';
+  const w=totalWords(),n=count(ans[step]);
+  $('wTxt').textContent=w+' كلمة';
+  $('secTxt').textContent=n<5?'اكتب كم كلمة لتكمّل.':'احكي براحتك، ما في حد.';
+  let msg='';if(banned(ans[step]))msg='هالحكاية ما بتناسب حكايا القنديل، لأنها لكل العيلة. جرّب حكاية تانية.';else if(w>3000)msg='حكايتك طويلة كتير. قصّرها شوي، أو ابعتها ملف PDF.';
   $('warn').textContent=msg;txt.classList.toggle('bad',!!msg);
   $('wNext').disabled=!!msg||count(ans[step])<5;
 }
 function showQ(){const q=QS[step];$('wq').innerHTML=q[0]+'<small>'+q[1]+'</small>';txt.value=ans[step];txt.placeholder=q[2];prevCount=finished(ans[step]).n;
-  [...$('dots').children].forEach((d,i)=>{if(d.tagName==='I')d.classList.toggle('on',i<=step)});$('dotTxt').textContent=(step+1)+' من 3';$('wBack').disabled=step===0;$('wNext').textContent=step===2?'خلص، كمّل':'كمّل';check()}
+  [...$('dots').children].forEach((d,i)=>{if(d.tagName==='I')d.classList.toggle('on',i<=step)});$('dotTxt').textContent=(step+1)+' من 3';$('wBack').hidden=step===0;$('pWrite').querySelector('.back').hidden=step>0;$('wNext').textContent=step===2?'خلص، كمّل':'كمّل';check()}
 const finished=v=>{const d=v.trim().split(/\s+/).filter(Boolean);return {d,n:/\s$/.test(v)?d.length:Math.max(0,d.length-1)}};
 let flying=0;
 /* every finished word flies into the lantern on the table */
@@ -834,12 +880,12 @@ $('wNext').addEventListener('click',()=>{rigR.nod();if(step<2){step++;showQ();tx
 showQ();
 
 /* ---------- 8c. pdf ---------- */
-let pdfFile=null;
+let pdfFile=null;const MAXF=4*1024*1024;   // what one send to the server can carry
 function takePdf(f){
   $('pdfWarn').textContent='';
   if(!f)return;
   if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){$('pdfWarn').textContent='لازم يكون الملف PDF.';return}
-  if(f.size>10*1024*1024){$('pdfWarn').textContent='الملف أكبر من 10 ميغا. جرّب ملف أصغر.';return}
+  if(f.size>MAXF){$('pdfWarn').textContent='الملف أكبر من 4 ميغا. جرّب ملف أصغر، أو صوّر الصفحات واكتبها.';return}
   pdfFile=f;$('pdfName').textContent=f.name;$('pdfPages').textContent='';$('paper').hidden=false;$('pdfKeep').hidden=false;rigR.nod();gulp();
   f.arrayBuffer().then(b=>{const s=new TextDecoder('latin1').decode(b);const n=(s.match(/\/Type\s*\/Page(?!s)/g)||[]).length;if(n)$('pdfPages').textContent=n+(n===1?' صفحة':n<=10?' صفحات':' صفحة')}).catch(()=>{});
 }
@@ -853,10 +899,26 @@ $('pdfKeep').addEventListener('click',toLast);
 /* ---------- 9-10. last step, sent: his story's spark leaves the lantern and stops at the first station ---------- */
 let sentDone=false;
 $('consent').addEventListener('change',()=>$('send').disabled=!$('consent').checked);
-$('send').addEventListener('click',()=>{
-  // where the stories go is decided later (Mohammed, 2026-12-07: email or WhatsApp). Nothing leaves this device yet.
-  const story={way,at:Date.now(),email:$('email').value.trim(),text:way==='pWrite'?{start:ans[0],turn:ans[1],lesson:ans[2]}:null,file:way==='pPdf'&&pdfFile?pdfFile.name:null,voice:way==='pVoice'&&recBlob?recBlob.size:null};
-  window.__story=story;
+/* the story goes to Mohammed (api/story.js keeps it in the project's Blob store): first the words, then the voice or the PDF */
+const extOf=(f,part)=>{if(part==='pdf')return 'pdf';const n=(f.name||'').toLowerCase().match(/\.([a-z0-9]{2,4})$/),t=(f.type||'').toLowerCase();
+  if(n&&['webm','mp4','m4a','mp3','ogg','wav','aac','3gp','amr'].includes(n[1]))return n[1];
+  return t.includes('mp4')||t.includes('m4a')||t.includes('aac')?'mp4':t.includes('ogg')?'ogg':t.includes('mpeg')?'mp3':t.includes('wav')?'wav':'webm'};
+async function sendStory(){
+  const file=way==='pVoice'?recBlob:way==='pPdf'?pdfFile:null,part=way==='pVoice'?'voice':'pdf';
+  if(file&&file.size>MAXF)throw new Error('size');
+  const story={way,consent:true,hp:$('hp').value,contact:$('contact').value.trim(),
+    text:way==='pWrite'?{start:ans[0],turn:ans[1],lesson:ans[2]}:null,file:file?(file.name||part):null};
+  const r=await fetch('/api/story',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(story)});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.why||'fail');
+  if(file){const r2=await fetch(`/api/story?part=${part}&id=${encodeURIComponent(j.id)}&ext=${extOf(file,part)}`,{method:'POST',headers:{'content-type':file.type||'application/octet-stream'},body:file});
+    if(!r2.ok)throw new Error('file')}
+}
+$('send').addEventListener('click',async()=>{
+  const b=$('send');if(b.dataset.busy)return;b.dataset.busy='1';b.disabled=true;b.textContent='عم نبعتها…';$('sendWarn').textContent='';
+  try{await sendStory()}catch(e){
+    b.dataset.busy='';b.disabled=!$('consent').checked;b.textContent='ابعت حكايتك';
+    $('sendWarn').textContent=e.message==='size'?'الملف أكبر من 4 ميغا. سجّل أقصر، أو اختار ملف أصغر.':'ما زبط الإرسال. تأكّد من النت وجرّب كمان مرة.';
+    return}
   sentDone=true;pane('pSent');$('room').classList.add('dawn');setZone('dawn');
   when('l4',()=>say('l4',rigR,sayR,{end:()=>rigR.nod()}));
   setTimeout(storySpark,reduce?0:450);
