@@ -397,7 +397,7 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
       <button class="back" type="button" id="lastBack">→ رجوع</button>
       <h3>آخر خطوة</h3>
       <div class="field"><label for="contact">رقم واتساب أو إيميل (إذا بدك)، لنخبّرك لما تنزل حكايتك</label><input type="text" id="contact" autocomplete="off" placeholder="رقمك أو إيميلك" maxlength="120"></div>
-      <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none">
       <label class="check"><input type="checkbox" id="consent"> <span>هالحكاية حكايتي، وموافق تنشروها، وتغيّروا تفاصيلها لتحموني، وترسموها بستايل حكايا القنديل مع بطلها.</span></label>
       <button class="btn" type="button" id="send" disabled>ابعت حكايتك</button>
       <p class="warnmsg" id="sendWarn" role="alert"></p>
@@ -756,7 +756,7 @@ function goStop(i){i=clamp(i,0,STOPS.length-1);if(i===ci&&tw)return;back=i<ci||S
   tw={a:sv,b:to,t0:performance.now(),d:reduce?120:Math.min(2600,Math.max(900,d/.45*1000))};kick()}
 function svNow(now){if(!tw)return sv;const q=clamp((now-tw.t0)/tw.d);sv=tw.a+(tw.b-tw.a)*sm(0,1,q);if(q>=1){sv=tw.b;tw=null}return sv}
 function jumpTo(i){const y=Math.round(tripTop+STOPS[i]*H);if(Math.abs(scrollY-y)>2){fixing=true;scrollTo({top:y,behavior:'instant'});setTimeout(()=>fixing=false,60)}}
-const inRoom=()=>scrollY>tripTop+E1*H+4;
+const inRoom=()=>scrollY>=tripTop+E1*H-4;   // the last stop itself is in the room
 function onScroll(){
   if(fixing)return;const last=STOPS.length-1;
   const room=inRoom(),s=room?E1+1:S();
