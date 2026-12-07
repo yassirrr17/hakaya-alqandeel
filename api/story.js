@@ -4,8 +4,10 @@
 //   voice.*     (their recording)   or   story.pdf
 // He reads them in Vercel: Storage -> the Blob store -> stories/.
 // The store is PRIVATE (Mohammed made it so, 2026-12-07): only he sees the stories, in Vercel.
-// Needs BLOB_READ_WRITE_TOKEN, which Vercel adds by itself when the Blob store is connected to this project.
+// Vercel adds BLOB_STORE_ID when the store is connected (the library signs in with the project's OIDC token);
+// an older store gives BLOB_READ_WRITE_TOKEN instead. Either one is enough.
 import { put } from '@vercel/blob';
+const hasStore = () => !!(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
 
 const MAXF = 4 * 1024 * 1024;            // one request to a Vercel function carries at most 4.5 MB
 const TYPES = { voice: ['webm', 'mp4', 'm4a', 'mp3', 'ogg', 'wav', 'aac', '3gp', 'amr'], pdf: ['pdf'] };
@@ -20,7 +22,7 @@ function newId() {
 }
 
 export async function POST(request) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return json({ ok: false, why: 'no-store' }, 503);
+  if (!hasStore()) return json({ ok: false, why: 'no-store' }, 503);
   const url = new URL(request.url);
   const part = url.searchParams.get('part');
 
@@ -58,4 +60,4 @@ export async function POST(request) {
   return json({ ok: true, id });
 }
 
-export function GET() { return json({ ok: true, store: !!process.env.BLOB_READ_WRITE_TOKEN }); }
+export function GET() { return json({ ok: true, store: hasStore() }); }
