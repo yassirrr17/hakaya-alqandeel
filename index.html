@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080d">
+<title>احكيلنا حكايتك | حكايا القنديل</title>
+<link rel="preload" as="image" href="media/hero_point.webp">
+<style>
+/* v4 (2026-12-07): STORYBOARD_v4.html as ONE trip with no cuts: alley -> the camera rises, a spark leaves the lantern
+   and becomes the dot -> the dot walks the alleys -> we zoom into the dot -> the door opens with the scroll -> we fly
+   through the doorway into the warm room. Smooth: only transform/opacity move, small canvases, nothing full-screen blurred. */
+@font-face{font-family:Beiruti;src:url("media/beiruti.woff") format("woff"),url("../Beiruti.ttf") format("truetype");font-weight:200 900;font-display:swap}
+:root{color-scheme:dark;--night:#06080d;--warm:#1a110a;--card:#211912;--line:#4a3a28;--ink:#fbf1de;--soft:#d8c7aa;--gold:#f2b544;--flame:#ffd98a;--olive:#7d8b55;--bad:#e0604a}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night)}
+body{margin:0;background:var(--night);color:var(--ink);font:20px/1.65 Beiruti,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+img{user-select:none;-webkit-user-drag:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:10px 28px;border-radius:999px;border:0;background:var(--gold);color:#22170a;font-weight:800;font-size:22px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--flame)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #ffffff38}
+.btn.ghost:hover{border-color:var(--gold)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--flame);outline-offset:3px}
+.test{font-size:15px;color:#ffcf8a;border:1px dashed #ffcf8a88;border-radius:10px;padding:8px 10px}
+
+/* sound button: top right (the lantern lives top left) */
+#snd{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:50;min-width:48px;min-height:48px;padding:6px 12px;border-radius:999px;border:1px solid #ffffff2a;background:#06080dcc;color:var(--soft);font-size:20px;cursor:pointer}
+#snd[aria-pressed=true]{color:var(--flame);border-color:#f2b54477}
+
+/* ---------- picture that covers its box, the same geometry for every layer ---------- */
+.cover{position:absolute;width:var(--sw);height:var(--sh);left:calc((100% - var(--sw))/2);top:calc((100% - var(--sh))/2)}
+.cover>img,.cover>picture>img{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- the trip: one camera that never cuts ---------- */
+#trip{position:relative;z-index:2;height:740svh}
+#trip .cam{position:sticky;top:0;height:100svh;overflow:hidden;background:#05070c}
+.layer{position:absolute;inset:0;overflow:hidden}
+
+/* 1-4. the alley */
+#alley{--a:.5581;--sw:max(100%,calc(100svh*var(--a)));--sh:max(100svh,calc(100vw/var(--a)));--lx:24.87%;--ly:5.09%;--lh:14.53%;transform-origin:50% 30%;will-change:transform,opacity}
+@media (min-aspect-ratio:9/10){#alley{--a:1.7917;--lx:40.59%;--ly:4.43%;--lh:18.23%}}
+#alley .bg img{object-fit:cover}
+#night{position:absolute;inset:0;z-index:3;pointer-events:none;--r:-40vmax;--lpx:20vw;--lpy:12svh;
+  background:radial-gradient(circle at var(--lpx) var(--lpy),rgba(3,5,10,0) 0,rgba(3,5,10,0) var(--r),rgba(3,5,10,.84) calc(var(--r) + 40vmax))}
+#veil{position:absolute;inset:0;z-index:20;background:#000;pointer-events:none;transition:opacity 1.6s ease}
+#rain{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.lampwrap{z-index:5;pointer-events:none}
+#lamp{position:absolute;left:var(--lx);top:var(--ly);height:var(--lh);aspect-ratio:.4598;transform:translateX(-50%);pointer-events:auto;cursor:pointer;border:0;padding:0;background:none;border-radius:16px}
+#lamp img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s}
+#lamp .off{filter:brightness(.62)}
+#lamp .on{opacity:0}
+#lamp::before{content:"";position:absolute;left:-60%;right:-60%;top:-20%;bottom:-25%;border-radius:50%;border:2px solid #ffd98a88;animation:ping 2.4s ease-out infinite}
+#alley.lit #lamp::before{display:none}
+#alley.lit #lamp .on{opacity:1}
+#alley.lit #lamp .off{opacity:0}
+.halo{position:absolute;left:50%;top:62%;width:520%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,196,100,.5) 0,rgba(255,160,70,.16) 32%,rgba(255,150,60,0) 66%);opacity:0;transition:opacity 1s}
+#alley:not(.lit) .halo{opacity:.18;animation:breathe 2.6s ease-in-out infinite}
+#alley.lit .halo{opacity:.9;animation:flick 3.1s steps(14) infinite}
+@keyframes ping{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes breathe{50%{opacity:.32}}
+@keyframes flick{0%,100%{opacity:.9}20%{opacity:.8}35%{opacity:.95}50%{opacity:.84}70%{opacity:.97}85%{opacity:.86}}
+/* our character */
+.rig{position:absolute;aspect-ratio:.5604}
+.rig .inner{position:absolute;inset:0;transform-origin:50% 100%;animation:breath 4.4s ease-in-out infinite}
+.rig img{position:absolute;visibility:hidden}
+.rig .p{inset:0;width:100%;height:100%}
+.rig .mo{left:43.39%;top:23.75%;width:17.63%;height:7.6%}
+.rig .ey{left:39.66%;top:17.86%;width:26.44%;height:4.75%}
+.rig[data-p=base] .p-base,.rig[data-p=point] .p-point,.rig[data-p=hands] .p-hands,.rig[data-p=nod] .p-nod{visibility:visible}
+.rig[data-m=B] .m-B,.rig[data-m=C] .m-C,.rig[data-m=D] .m-D,.rig[data-m=E] .m-E,.rig[data-m=F] .m-F,.rig[data-m=G] .m-G,.rig.blink .ey{visibility:visible}
+.rig[data-p=nod] .mo,.rig[data-p=nod] .ey{visibility:hidden!important}
+@keyframes breath{50%{transform:scale(1.007)}}
+#alley .rig{z-index:2;bottom:0;height:min(64svh,128vw);left:50%;transform:translateX(-38%)}
+@media (min-aspect-ratio:9/10){#alley .rig{height:84svh;left:48%;transform:none}}
+/* the words he says */
+.say{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:70px max(5vw,18px) max(26px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;
+  background:linear-gradient(0deg,#03050ad9 0%,#03050a99 55%,transparent 100%)}
+.say p{font-weight:800;font-size:clamp(28px,7vw,44px);line-height:1.3;color:#fff;text-shadow:0 2px 10px #000;max-width:20em;margin-inline:auto;transition:opacity .25s}
+.say small{display:block;margin-top:8px;font-size:18px;color:var(--flame);opacity:0;transition:opacity .6s}
+.say small.on{opacity:1;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{opacity:.55}}
+#down{position:absolute;z-index:7;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);color:var(--flame);font-size:18px;font-weight:800;opacity:0;transition:opacity .8s;text-decoration:none;padding:6px 18px;pointer-events:none}
+#down.on{opacity:1;pointer-events:auto;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+
+/* 5. the yellow dot over the city */
+#cityL{background:#0b1019;opacity:0;visibility:hidden}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#world img{display:block;width:100%;height:100%}
+#trail{position:absolute;left:0;top:0;height:100%;pointer-events:none;will-change:transform}
+#cityL .edge{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 80%,#0b1019e6 100%)}
+#steps{z-index:2;position:absolute;left:0;right:0;bottom:0;padding:0 max(5vw,18px) max(24px,env(safe-area-inset-bottom));display:grid;justify-items:center;pointer-events:none}
+.stp{grid-area:1/1;max-width:560px;width:100%;background:#0a0d14e6;border:1px solid #f2b54455;border-radius:22px;padding:18px 22px;display:grid;gap:4px;
+  opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s}
+.stp.on{opacity:1;transform:none}
+.stp b{font-size:clamp(28px,6.5vw,38px);color:var(--flame);line-height:1.2}
+.stp b i{font-style:normal;display:inline-grid;place-items:center;width:42px;height:42px;margin-inline-end:10px;border-radius:50%;background:var(--gold);color:#22170a;font-size:24px;vertical-align:middle}
+.stp span{font-size:20px;color:var(--ink)}
+.stp.note{border-color:#ffffff22}
+.stp.note span{font-size:22px}
+.stp.note em{font-style:normal;color:var(--flame);font-weight:800}
+/* the spark that leaves the lantern and becomes the dot */
+#spark{position:absolute;left:0;top:0;z-index:8;pointer-events:none;opacity:0;will-change:transform,opacity}
+#spark i{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,#fffdf2 0,#fffdf2 5%,rgba(255,225,110,.95) 11%,rgba(255,180,50,.38) 34%,rgba(255,160,40,0) 68%)}
+#spark i+i{opacity:.5}#spark i+i+i{opacity:.3}#spark i+i+i+i{opacity:.16}
+#flash{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#fffbe8 0,#ffe7a6 30%,#f6b25a 70%,#c77a30 100%)}
+
+/* 6. the door: it opens with the scroll, then we fly through the doorway */
+#doorL{opacity:0;visibility:hidden;z-index:10}
+#doorL .fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#doorC{position:absolute;inset:0;width:100%;height:100%}
+#warm{position:absolute;inset:0;z-index:11;background:radial-gradient(circle at 50% 50%,#fff1d0,#f3b56a 60%,#5a3416);opacity:0;pointer-events:none}
+
+/* ---------- 7-10. the warm room: it waits under the camera, and appears when we come through the door ---------- */
+#room{position:relative;z-index:1;margin-top:-150svh;background:var(--warm)}
+.scene{position:sticky;top:0;height:100svh;overflow:hidden;--a:.5581;--sw:max(100%,calc(100svh*var(--a)));--sh:max(100svh,calc(100vw/var(--a)))}
+.scene .cover{top:calc(52svh - var(--sh)*.78)}
+.scene .bg img{object-fit:cover}
+.scene .fg{clip-path:polygon(0 78%,84.5% 78%,97% 88.5%,97% 100%,0 100%)}
+.scene .win{position:absolute;left:7%;top:34%;width:24%;height:22%;border-radius:40% 40% 4px 4px;background:radial-gradient(60% 50% at 50% 60%,#ffe8b8,#f6b77a 55%,#e9a27a00 100%);opacity:0;transition:opacity 3s}
+#room.dawn .win{opacity:.6}
+#room .rig{left:40%;height:40%;top:49.2%;transform:translateX(-50%)}
+/* the lantern on the table: words fly into it, and it breathes with his voice */
+#tl{position:absolute;left:72%;top:71%;height:13%;aspect-ratio:.4598;transform:translateX(-50%)}
+#tl img{position:absolute;inset:0;width:100%;height:100%}
+#tl .glow{position:absolute;left:50%;top:60%;width:420%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  transform:translate(-50%,-50%) scale(calc(1 + var(--lv,0)*.9));transition:transform .09s;
+  background:radial-gradient(circle,rgba(255,200,110,.55) 0,rgba(255,160,70,.18) 34%,rgba(255,150,60,0) 66%);animation:flick 2.7s steps(12) infinite}
+#tl.gulp img{animation:gulp .35s ease-out}
+@keyframes gulp{40%{transform:scale(1.12)}}
+.scene .bottom{position:absolute;left:0;right:0;bottom:0;height:52svh;background:linear-gradient(180deg,#1a110a00 0,#140c06 30%)}
+@media (min-aspect-ratio:9/10){
+  .scene{--a:1.7917}
+  .scene .cover{top:auto;bottom:0}
+  .scene .bottom{display:none}
+  .scene .fg{clip-path:polygon(20.5% 79.2%,79.5% 79.2%,90.5% 91.5%,90.5% 100%,9.5% 100%,9.5% 92%)}
+  .scene .win{left:19.6%;top:25%;width:11%;height:32%}
+  #room .rig{left:40%;height:60%;top:36%}
+  #tl{left:27%;top:67%;height:19%}
+}
+#room .fire{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 45% at 92% 82%,rgba(255,150,60,.22),transparent 70%);animation:flick 2.3s steps(9) infinite}
+#room.dawn .fire{opacity:.25;animation:none;transition:opacity 3s}
+.roomsay{position:absolute;z-index:4;left:0;right:0;top:0;padding:max(66px,calc(env(safe-area-inset-top) + 56px)) max(5vw,18px) 40px;text-align:center;pointer-events:none;background:linear-gradient(180deg,#140c06cc 0%,#140c0666 60%,transparent)}
+.roomsay p{font-weight:800;font-size:clamp(24px,6vw,38px);line-height:1.3;color:#fff;text-shadow:0 2px 10px #000;max-width:20em;margin-inline:auto;min-height:1.3em}
+.gap{height:50svh}
+/* the panel: on the phone it lies over the table under him; on a wide screen it stands on the right */
+#panel{position:relative;z-index:5;margin-top:-44svh;padding:30px max(5vw,18px) 60px;display:grid;gap:16px;min-height:44svh;
+  background:linear-gradient(180deg,#140c0600 0,#140c06ee 46px,#140c06 120px)}
+#panel>.pane{width:100%;max-width:620px;margin-inline:auto}
+@media (min-aspect-ratio:9/10){
+  .roomsay{top:auto;bottom:0;padding:50px 34px 26px;right:min(520px,40vw);background:linear-gradient(0deg,#140c06d9 0%,#140c0699 55%,transparent)}
+  #panel{width:min(520px,40vw);min-height:100svh;margin-top:-100svh;align-content:center;padding:90px 34px 40px;background:linear-gradient(270deg,#140c06f2 60%,#140c0600)}
+}
+.pane[hidden]{display:none}
+.pane{display:grid;gap:14px}
+.pane h3{font-size:clamp(28px,6vw,36px);color:var(--flame)}
+/* the 3 ways light up one by one, each when he says it (Mohammed 2026-12-07: «there's no animations on it… this whole page is plain») */
+.choice{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;width:100%;min-height:76px;padding:10px 18px;border-radius:22px;border:1px solid #ffffff2e;background:linear-gradient(180deg,#2a1d10cc,#140c06cc);color:var(--ink);font-size:24px;font-weight:800;cursor:pointer;text-align:start;
+  opacity:0;transform:translateY(22px) scale(.95);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.9,.25,1.15),border-color .3s,background .3s}
+.choice.in{opacity:1;transform:none}
+.choice.in:hover{border-color:var(--gold);transform:translateY(-2px)}
+.choice.in:active{transform:scale(.97);transition-duration:.1s}
+.choice .ic{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#4a3418,#1c140b);border:1px solid #f2b54466;color:var(--gold)}
+.choice .ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.choice.in .ic{animation:ignite 1.2s ease-out both}
+@keyframes ignite{0%{box-shadow:0 0 0 0 #ffc86a00;filter:brightness(.55)}28%{box-shadow:0 0 30px 10px #ffc86acc;filter:brightness(1.9)}100%{box-shadow:0 0 12px 1px #f2b54440;filter:none}}
+.choice::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffe3a050 50%,transparent 70%);transform:translateX(120%);pointer-events:none}
+.choice.in::after{animation:sweep 1.1s .12s ease-out both}
+@keyframes sweep{to{transform:translateX(-120%)}}
+.choice.big{min-height:100px;font-size:28px;background:linear-gradient(180deg,#348a57,#24663f);border-color:#4dbb78}
+.choice.big .ic{width:62px;height:62px;background:radial-gradient(circle at 50% 38%,#5cc488,#1f5c38);border-color:#a8f0c4;color:#fff}
+.choice.big.in{animation:callme 2.8s 1.6s ease-in-out infinite}
+.choice.big.in:hover{background:linear-gradient(180deg,#3b9862,#2a7248)}
+@keyframes callme{50%{box-shadow:0 0 0 7px #4dbb7833,0 0 34px #4dbb7855}}
+#pChoose h3{opacity:0;transform:translateY(12px);transition:opacity .7s,transform .7s}
+#pChoose.live h3{opacity:1;transform:none}
+#panel>.pane:not([hidden]){animation:paneIn .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes paneIn{from{opacity:0;transform:translateY(16px)}}
+.dialect{color:var(--soft);font-size:19px;text-align:center}
+.safe{color:var(--soft);font-size:17px;text-align:center}
+/* a clear way back (Mohammed 2026-12-07: «if I press one of the options, I cannot go back») */
+.back{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:8px 22px;border-radius:999px;border:1px solid #ffffff40;background:#00000066;color:var(--ink);font:inherit;font-size:20px;font-weight:800;cursor:pointer}
+.back:hover{border-color:var(--gold);color:var(--flame)}
+/* voice */
+.recwrap{display:grid;justify-items:center;gap:10px;padding:8px 0}
+#rec{width:128px;height:128px;border-radius:50%;border:0;background:#2c7a4b;color:#fff;font-size:52px;cursor:pointer;box-shadow:0 0 0 calc(var(--lv,0)*26px) #38a16044;transition:box-shadow .08s}
+#rec.on{background:#c0392b;box-shadow:0 0 0 calc(var(--lv,0)*26px) #c0392b44}
+#recT{font-size:24px;font-weight:800;direction:ltr}
+#helpQ{min-height:1.6em;color:var(--flame);font-size:22px;text-align:center;transition:opacity .4s}
+.tips{color:var(--soft);font-size:17px;text-align:center}
+audio{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+/* write (v3) */
+.dots{display:flex;gap:8px;align-items:center;color:var(--soft);font-size:16px}
+.dots i{height:6px;width:38px;border-radius:6px;background:#ffffff26}
+.dots i.on{background:var(--gold)}
+.q{font-size:clamp(26px,5.6vw,32px);font-weight:800}
+.q small{display:block;font-size:19px;font-weight:400;color:var(--soft);margin-top:2px}
+textarea{width:100%;min-height:160px;resize:vertical;padding:16px;border-radius:16px;border:1px solid #ffffff24;background:#0c0907cc;font-size:21px;line-height:1.7}
+textarea.bad{border-color:var(--bad)}
+.meter{display:grid;gap:6px;font-size:16px;color:var(--soft)}
+.bar{height:8px;border-radius:6px;background:#ffffff14;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--olive);transition:width .3s}
+.bar span.warn{background:var(--gold)}.bar span.over{background:var(--bad)}
+.warnmsg{color:#ffc2b4;font-size:17px;min-height:1.2em}
+.flyword{position:fixed;left:0;top:0;z-index:60;pointer-events:none;font-weight:800;font-size:24px;color:var(--flame);text-shadow:0 0 12px #f2b544;white-space:nowrap;will-change:transform,opacity}
+.flyspark{position:fixed;left:0;top:0;z-index:60;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;pointer-events:none;will-change:transform,opacity;
+  background:radial-gradient(circle,#fffdf2 0,#fffdf2 7%,rgba(255,225,110,.95) 14%,rgba(255,180,50,.35) 38%,rgba(255,160,40,0) 68%)}
+/* pdf */
+.drop{display:grid;place-items:center;gap:6px;min-height:150px;border:2px dashed #ffffff40;border-radius:22px;padding:20px;text-align:center;cursor:pointer;font-size:21px}
+.drop.over{border-color:var(--gold);background:#f2b5440f}
+.paper{display:flex;gap:14px;align-items:center;background:#f4ead6;color:#2a1d10;border-radius:10px;padding:16px 18px;box-shadow:0 6px 20px #0007;transform:rotate(-1.5deg)}
+.paper b{font-size:21px;word-break:break-all}
+.paper span{font-size:17px;opacity:.75}
+/* last step */
+.field{display:grid;gap:6px}
+.field label{font-size:17px;color:var(--soft)}
+input[type=email]{min-height:56px;padding:10px 16px;border-radius:16px;border:1px solid #ffffff24;background:#0c0907cc;font-size:18px;direction:ltr;text-align:right}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:18px}
+.check input{width:26px;height:26px;flex:none;margin-top:4px;accent-color:var(--gold)}
+/* sent: where my story is (the dot again) */
+.mini{position:relative;border-radius:20px;overflow:hidden;border:1px solid #f2b54455;aspect-ratio:16/10;background:#0b1019}
+.mini canvas{position:absolute;inset:0;width:100%;height:100%}
+.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.track::before{content:"";position:absolute;top:13px;right:10%;left:10%;height:3px;background:#ffffff26}
+.track li{position:relative;display:grid;justify-items:center;gap:6px;font-size:15px;color:var(--soft);text-align:center}
+.track li::before{content:"";width:26px;height:26px;border-radius:50%;background:#2a2118;border:2px solid #ffffff40;z-index:1;transition:background .5s,box-shadow .5s}
+.track li.on{color:var(--flame);font-weight:800}
+.track li.on::before{background:var(--gold);border-color:var(--flame);box-shadow:0 0 16px 4px #f2b54488}
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:8px}
+.ticket.skip{background:linear-gradient(160deg,#3b2a12,#211912);border-color:var(--gold)}
+.price{font-size:36px;font-weight:800}
+footer{position:relative;z-index:1;color:var(--soft);font-size:16px;border-top:1px solid var(--line);background:var(--night)}
+footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);display:grid;gap:6px}
+@media (prefers-reduced-motion:reduce){.rig,.rig .inner,.halo,#lamp::before,#down.on,#room .fire,#tl .glow,.say small.on,.choice,.choice .ic,.choice::after,#panel>.pane{animation:none!important}.choice,#pChoose h3{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<button id="snd" type="button" aria-pressed="false" aria-label="الصوت">🔈</button>
+
+<!-- 1-6: one camera, no cuts -->
+<section id="trip" aria-label="احكيلنا حكايتك">
+ <div class="cam" id="cam">
+
+  <!-- 1-4 the alley -->
+  <div class="layer" id="alley">
+    <div class="cover bg"><picture><source media="(min-aspect-ratio:9/10)" srcset="media/alley_wide.webp"><img src="media/alley_tall.webp" alt="زقاق قديم بالليل" fetchpriority="high"></picture></div>
+    <div class="rig" id="rigA" data-p="point" data-m="X"><div class="inner"></div></div>
+    <div id="night"></div>
+    <canvas id="rain" aria-hidden="true"></canvas>
+    <div class="cover lampwrap" id="lampwrap"><button id="lamp" type="button" aria-label="ضوّي القنديل"><span class="halo"></span><img class="off" src="media/lantern_off.webp" alt=""><img class="on" src="media/lantern_on.webp" alt=""></button></div>
+    <div class="say"><p id="sayA">ممكن تضوّيلي الضو؟ هونيك، فوق</p><small id="tapHint" class="on">🔊 اكبس عالشاشة لتسمع صوته</small></div>
+    <a id="down" href="#trip">↓ انزل</a>
+  </div>
+
+  <!-- 5 the yellow dot -->
+  <div class="layer" id="cityL" aria-label="كيف بتصير حكايتك حلقة">
+    <div id="world"><img src="media/city.webp" alt="مدينة قديمة بالليل من فوق" decoding="async" fetchpriority="low"></div>
+    <canvas id="trail" aria-hidden="true"></canvas>
+    <div class="edge"></div>
+    <div id="steps">
+      <div class="stp" data-at="0.261"><b><i>1</i>إنت بتحكي</b><span>بصوتك، بالكتابة، أو ملف.</span></div>
+      <div class="stp note" data-at="0.39"><span>حلقاتنا انشافت <em>أكتر من 100 ألف</em> مرة على فيسبوك.</span></div>
+      <div class="stp" data-at="0.513"><b><i>2</i>منرسمها حلقة</b><span>وبطلنا هو اللي بيعمل الخير فيها.</span></div>
+      <div class="stp note" data-at="0.64"><span>بلا اسمك، بلا صورتك، وما منحطّ صوتك: منغيّر الأسماء والأماكن، وراوينا بيحكيها بصوته.</span></div>
+      <div class="stp" data-at="0.768"><b><i>3</i>بتنزل على حكايا القنديل</b><span>ومنخبّرك لما تنزل.</span></div>
+    </div>
+  </div>
+  <div id="spark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="flash"></div>
+
+  <!-- 6 the door -->
+  <div class="layer" id="doorL">
+    <img class="fill" src="media/door_fill.webp" alt="" loading="lazy">
+    <canvas id="doorC" role="img" aria-label="بطلنا بيفتح باب خشب قديم وبيعزمك تفوت"></canvas>
+  </div>
+  <div id="warm"></div>
+  <div id="veil"></div>
+ </div>
+</section>
+
+<!-- 7-10 the warm room -->
+<section id="room" aria-label="احكيلي">
+  <div class="scene" id="scene">
+    <div class="cover bg"><picture><source media="(min-aspect-ratio:9/10)" srcset="media/room_wide.webp"><img src="media/room_tall.webp" alt="غرفة حجر دافية فيها طاولة خشب" loading="lazy"></picture></div>
+    <div class="cover"><span class="win"></span></div>
+    <div class="cover"><div class="rig" id="rigR" data-p="base" data-m="X"><div class="inner"></div></div></div>
+    <div class="cover fg" aria-hidden="true"><picture><source media="(min-aspect-ratio:9/10)" srcset="media/room_wide.webp"><img src="media/room_tall.webp" alt="" loading="lazy"></picture></div>
+    <div class="cover"><div id="tl" aria-hidden="true"><span class="glow"></span><img src="media/lantern_on.webp" alt="" loading="lazy"></div></div>
+    <div class="fire"></div>
+    <div class="bottom"></div>
+    <div class="roomsay"><p id="sayR"></p></div>
+  </div>
+  <div class="gap"></div>
+
+  <div id="panel">
+    <!-- choose -->
+    <div class="pane" id="pChoose">
+      <h3>كيف بدك تحكيلي؟</h3>
+      <button class="choice big" type="button" data-go="pVoice" data-w="4"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>احكيها بصوتك</button>
+      <button class="choice" type="button" data-go="pWrite" data-w="3"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></span>اكتبها</button>
+      <button class="choice" type="button" data-go="pPdf" data-w="7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span>ابعت ملف PDF</button>
+      <p class="dialect">احكيها بلهجتك، متل ما بتحكيها لأخوك.</p>
+      <p class="safe">بلا اسمك وبلا رقمك. منغيّر الأسماء والأماكن.</p>
+    </div>
+
+    <!-- voice -->
+    <div class="pane" id="pVoice" hidden>
+      <button class="back" type="button" data-go="pChoose">→ رجوع</button>
+      <h3>احكيها بصوتك</h3>
+      <div class="recwrap" id="recBox">
+        <button id="rec" type="button" aria-label="سجّل">🎙️</button>
+        <div id="recT">0:00 / 3:00</div>
+        <p id="helpQ"></p>
+        <p class="tips" id="recTip">كبسة بتبلّش، وكبسة بتوقّف. لحد 3 دقايق.<br>مين كان هونيك؟ شو صار؟ شو تغيّر؟ شو تعلّمت؟ بلا أسماء حقيقية.</p>
+      </div>
+      <div id="recDone" class="pane" hidden>
+        <audio id="recPlay" controls></audio>
+        <div class="row"><button class="btn ghost" type="button" id="recAgain">سجّل من جديد</button><button class="btn" type="button" id="recKeep">خلص، كمّل</button></div>
+      </div>
+      <div id="recFail" class="pane" hidden>
+        <p>ما زبط الميكروفون هون. سجّل رسالة صوتية بتلفونك وابعتها من هون:</p>
+        <label class="drop" for="recFile">🎧 اختار ملف الصوت</label>
+        <input type="file" id="recFile" accept="audio/*" hidden>
+      </div>
+    </div>
+
+    <!-- write (the 3 questions of v3) -->
+    <div class="pane" id="pWrite" hidden>
+      <button class="back" type="button" data-go="pChoose">→ رجوع</button>
+      <div class="dots" id="dots"><i class="on"></i><i></i><i></i><span id="dotTxt">1 من 3</span></div>
+      <p class="q" id="wq">بداية القصة<small>شو الموقف اللي صار؟ بدون أسماء حقيقية.</small></p>
+      <textarea id="txt" aria-label="اكتب هون" placeholder="مثلاً: كان في ولد بالحارة كل يوم…"></textarea>
+      <div class="meter"><div class="row"><span id="secTxt">حكايتك هلّق 0 ثانية من 60</span><span id="wTxt">0 كلمة</span></div><div class="bar"><span id="bar"></span></div></div>
+      <p class="warnmsg" id="warn" role="alert"></p>
+      <div class="row"><button class="btn ghost" id="wBack" type="button" disabled>رجوع</button><button class="btn" id="wNext" type="button" disabled>كمّل</button></div>
+    </div>
+
+    <!-- pdf -->
+    <div class="pane" id="pPdf" hidden>
+      <button class="back" type="button" data-go="pChoose">→ رجوع</button>
+      <h3>ابعت ملف PDF</h3>
+      <label class="drop" id="drop" for="pdf">📄 حطّ الملف هون، أو اكبس لتختاره<br><small style="color:var(--soft);font-size:16px">PDF بس، لحد 10 ميغا</small></label>
+      <input type="file" id="pdf" accept="application/pdf,.pdf" hidden>
+      <p class="warnmsg" id="pdfWarn" role="alert"></p>
+      <div id="paper" class="paper" hidden><span style="font-size:38px">📄</span><div><b id="pdfName"></b><br><span id="pdfPages"></span></div></div>
+      <button class="btn" type="button" id="pdfKeep" hidden>كمّل</button>
+    </div>
+
+    <!-- last step -->
+    <div class="pane" id="pLast" hidden>
+      <button class="back" type="button" id="lastBack">→ رجوع</button>
+      <h3>آخر خطوة</h3>
+      <div class="field"><label for="email">الإيميل (إذا بدك)، لنخبّرك لما تنزل حكايتك</label><input type="email" id="email" autocomplete="email" placeholder="name@example.com"></div>
+      <label class="check"><input type="checkbox" id="consent"> <span>هالحكاية حكايتي، وموافق تنشروها، وتغيّروا تفاصيلها لتحموني، وترسموها بستايل حكايا القنديل مع بطلها.</span></label>
+      <button class="btn" type="button" id="send" disabled>ابعت حكايتك</button>
+    </div>
+
+    <!-- sent -->
+    <div class="pane" id="pSent" hidden>
+      <h3>✓ وصلت حكايتك</h3>
+      <div class="mini"><canvas id="miniC" role="img" aria-label="شرارة حكايتك وقفت عند أول محطة: وصلت"></canvas></div>
+      <ol class="track" id="track" aria-label="وين صارت حكايتي"><li>وصلت</li><li>انقرأت</li><li>انختارت</li><li>عم تنرسم</li><li>نزلت</li></ol>
+      <p class="test" id="sentNote">تجربة: لسّا ما في مكان توصلك عليه الحكايات (بتقرّر بعدين: إيميل أو واتساب)، فهالحكاية بقيت على هالجهاز بس.</p>
+      <div class="ticket skip"><h3 style="color:var(--ink);font-size:26px">بدك تتقدّم عالدور؟</h3><p class="price">$10</p><p>حكايتك بتطلع قبل الدور، بعد ما نقبلها.</p><button class="btn" type="button" disabled>تقدّم عالدور</button><p class="test">تجربة: الدفع لسا مش شغّال.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <p>حكايا القنديل حكايات للعيلة كلها، فمنختار القصص اللي بتناسب كل الأعمار.</p>
+  <p>بطل حكايا القنديل هو اللي بيعمل الخير بكل حلقة، ومنغيّر التفاصيل لنحمي صاحب الحكاية.</p>
+  <p style="font-size:14px;opacity:.75">الأصوات طبيعية (CC0): Zepp2010، zidzid، Nivatius، beskhu.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lite=(navigator.hardwareConcurrency||8)<=4;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+const eo=t=>1-Math.pow(1-t,3);
+let W=innerWidth,H=innerHeight;
+
+/* ---------- our character: poses, 6 mouths, blink ---------- */
+const POSES=['base','point','hands','nod'],MOUTHS='BCDEFG';
+function buildRig(el,lazy){
+  const inner=el.querySelector('.inner');
+  for(const p of POSES){const i=new Image();i.className='p p-'+p;i.alt='';i.decoding='async';if(lazy||p==='hands'||p==='nod')i.loading='lazy';i.src='media/hero_'+p+'.webp';inner.appendChild(i)}
+  for(const m of MOUTHS){const i=new Image();i.className='mo m-'+m;i.alt='';i.src='media/mouth_'+m+'.webp';inner.appendChild(i)}
+  const e=new Image();e.className='ey';e.alt='';e.src='media/eyes_closed.webp';inner.appendChild(e);
+  if(!el.getAttribute('aria-label'))el.setAttribute('aria-label','بطل حكايا القنديل');
+  el.setAttribute('role','img');
+  const R={el,pose:el.dataset.p,nodT:0,
+    mouth(m){if(el.dataset.m!==m)el.dataset.m=m},
+    set(p){R.pose=p;if(el.dataset.p!=='nod'||!R.nodT)el.dataset.p=p},
+    nod(){clearTimeout(R.nodT);el.dataset.p='nod';R.nodT=setTimeout(()=>{R.nodT=0;el.dataset.p=R.pose},650)}};
+  (function blink(){setTimeout(()=>{el.classList.add('blink');setTimeout(()=>{el.classList.remove('blink');blink()},130)},2200+Math.random()*3400)})();
+  return R;
+}
+const rigA=buildRig($('rigA'),false),rigR=buildRig($('rigR'),true);
+
+/* ---------- sound: one AudioContext opened by the first tap ---------- */
+let AC=null,master=null,soundOn=false;const BUF={},AMB={};
+const VOL={rain:.32,fire:.4,dawn:.3};
+let VOICE=null,PATH=null;
+fetch('media/voice.json').then(r=>r.json()).then(j=>VOICE=j);
+fetch('media/path.json').then(r=>r.json()).then(j=>{PATH=j;prepPath();kick()});
+function load(name,url){return fetch(url).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(x=>BUF[name]=x)}
+function openSound(){
+  if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  AC=new C();master=AC.createGain();master.gain.value=1;master.connect(AC.destination);
+  for(const k of ['l1','l2','l3','l4'])load(k,'media/voice_'+k+'.mp3').catch(()=>{});
+  for(const [k,u] of [['rain','light_rain_loop'],['fire','lantern_crackle_loop'],['dawn','dawn_birds_loop']])
+    load(k,'media/'+u+'.mp3').then(b=>{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(master);s.start();AMB[k]=g;ambTick()}).catch(()=>{});
+}
+function setSound(on){soundOn=on;$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'🔊':'🔈';
+  if(AC){if(on&&AC.state==='suspended')AC.resume();master.gain.setTargetAtTime(on?1:0,AC.currentTime,.08)}}
+$('snd').addEventListener('click',e=>{e.stopPropagation();openSound();setSound(!soundOn)});
+let zone='rain',duck=1;
+function ambTick(){if(!AC)return;for(const k in AMB){const t=(k===zone?VOL[k]:0)*duck;AMB[k].gain.setTargetAtTime(t,AC.currentTime,.6)}}
+function setZone(z){if(z!==zone){zone=z;ambTick()}}
+
+/* ---------- he speaks: real voice + the mouth of every 40 ms ---------- */
+let talk=null;
+/* wait until the words and (if the sound is on) the voice are loaded, at most 5 s */
+function when(key,fn,t0=performance.now()){const ready=VOICE&&(!AC||!soundOn||BUF[key]);if(ready||performance.now()-t0>5000){if(VOICE)fn()}else setTimeout(()=>when(key,fn,t0),100)}
+function sentences(t){return t.match(/[^.!؟?]+[.!؟?]?/g).map(s=>s.trim()).filter(Boolean)}
+function say(key,rig,box,opt={}){
+  stopTalk();
+  const L=VOICE&&VOICE[key];if(!L)return;
+  const parts=sentences(L.text);
+  let wi=0;const starts=parts.map(p=>{const s=L.words[Math.min(wi,L.words.length-1)][1];wi+=p.split(/\s+/).length;return s});
+  const T={key,rig,box,L,parts,starts,t0:0,src:null,opt,done:false};
+  const buf=BUF[key];
+  if(AC&&soundOn&&buf){
+    const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.connect(g).connect(master);T.g=g;T.src=s;
+    T.t0=AC.currentTime+.05;s.start(T.t0);duck=.55;ambTick();
+  }else{T.t0=null;T.wall=performance.now()}
+  talk=T;rig.mouth('X');
+  requestAnimationFrame(talkFrame);
+}
+function talkNow(T){return T.t0!=null?AC.currentTime-T.t0:(performance.now()-T.wall)/1000}
+function talkFrame(){
+  const T=talk;if(!T)return;
+  const t=talkNow(T);
+  if(t>=T.L.dur){finishTalk();return}
+  if(T.t0!=null&&t>=0){const i=Math.floor(t*T.L.fps);T.rig.mouth(T.L.v[i]||'X')}
+  let k=0;for(let i=0;i<T.starts.length;i++)if(t>=T.starts[i]-.15)k=i;
+  if(T.box.textContent!==T.parts[k])T.box.textContent=T.parts[k];
+  if(T.opt.tick)T.opt.tick(t,T);
+  requestAnimationFrame(talkFrame);
+}
+function finishTalk(){const T=talk;if(!T)return;talk=null;T.rig.mouth('X');duck=1;ambTick();if(T.opt.end)T.opt.end(T)}
+function stopTalk(){const T=talk;if(!T)return;talk=null;T.rig.mouth('X');duck=1;ambTick();
+  if(T.src&&AC){T.g.gain.setTargetAtTime(0,AC.currentTime,.06);try{T.src.stop(AC.currentTime+.3)}catch(e){}}}
+
+/* ---------- where we are on the trip (in screens of scroll) ---------- */
+const trip=$('trip'),cam=$('cam');
+const A1=.8,B1=4.0,C1=4.6,D1=5.6,E1=6.4,PEND=.9;   // rise | dot walks | zoom into the dot | door opens | through the doorway
+let tripTop=0;const measure=()=>{tripTop=trip.getBoundingClientRect().top+scrollY};
+const S=()=>clamp((scrollY-tripTop)/H,0,E1);
+
+/* ---------- 1-4. dark, ask, light, welcome ---------- */
+const alley=$('alley'),night=$('night'),sayA=$('sayA');
+let lit=false,asked=false,welcomed=false;
+requestAnimationFrame(()=>requestAnimationFrame(()=>$('veil').style.opacity=0));
+let tapped=false;
+function hintAfterTap(){if(tapped)return;tapped=true;$('tapHint').textContent='اكبس عالقنديل 👆';$('tapHint').classList.add('on')}
+/* the lantern in the alley's own pixels (transforms of the camera do not change these) */
+let LP={x:0,y:0};
+function placeNight(){const l=$('lamp'),w=$('lampwrap');LP={x:w.offsetLeft+l.offsetLeft,y:w.offsetTop+l.offsetTop+l.offsetHeight*.6};
+  night.style.setProperty('--lpx',LP.x+'px');night.style.setProperty('--lpy',LP.y+'px')}
+function firstTap(){openSound();setSound(true)}
+// the first tap anywhere (not on the lantern): sound on, and he asks with his voice
+alley.addEventListener('pointerdown',e=>{
+  if(e.target.closest('#lamp')||e.target.closest('#snd')||e.target.closest('#down'))return;
+  if(!AC)firstTap();hintAfterTap();
+  if(!lit&&!asked){asked=true;when('l1',()=>{if(!lit){rigA.set('point');say('l1',rigA,sayA)}})}
+});
+function light(byHand){
+  if(lit)return;lit=true;stopTalk();
+  alley.classList.add('lit');$('tapHint').classList.remove('on');placeNight();
+  const t0=performance.now(),D=reduce?200:1200;
+  (function spread(now){const k=Math.min(1,(now-t0)/D),e=eo(k);
+    night.style.setProperty('--r',(-40+e*190).toFixed(1)+'vmax');
+    if(k<1)requestAnimationFrame(spread);else night.style.display='none'})(t0);
+  rigA.set('base');
+  if(byHand)setTimeout(welcome,900);else sayA.textContent='انزل لتحت 👇';
+}
+$('lamp').addEventListener('click',e=>{e.stopPropagation();if(!AC)firstTap();light(true)});
+function welcome(){
+  if(welcomed)return;welcomed=true;
+  when('l2',()=>{
+    if(S()>.25)return;
+    setTimeout(()=>$('down').classList.add('on'),3000);
+    say('l2',rigA,sayA,{tick:(t,T)=>{const w=T.L.words;
+        // open hands while he says «يمكن حكايتك تعلّم حدا، ويمكن ترتاح...», back for the last sentence
+        const a=w[9][1],b=w[19][1];rigA.set(t>a&&t<b?'hands':'base')},
+      end:()=>{rigA.set('base');setTimeout(()=>rigA.nod(),250);sayA.textContent='انزل لتحت 👇'}})});
+}
+$('down').addEventListener('click',e=>{e.preventDefault();scrollTo({top:tripTop+H*(A1+.35),behavior:reduce?'auto':'smooth'})});
+
+/* ---------- rain (only while the alley is on screen) ---------- */
+const rc=$('rain'),rx=rc.getContext('2d');let rainVis=true,rainLoop=0;
+function sizeRain(){const d=Math.min(devicePixelRatio,W>900?1:1.5);rc.width=W*d;rc.height=H*d;rx.setTransform(d,0,0,d,0,0)}
+const drops=[];for(let i=0;i<(lite?40:70);i++)drops.push({x:Math.random(),y:Math.random(),v:.75+Math.random()*.5,z:Math.random()});
+let rPrev=performance.now();
+function rainFrame(now){
+  rainLoop=0;const dt=Math.min(.05,(now-rPrev)/1000);rPrev=now;
+  if(!rainVis)return;
+  if(!document.hidden){
+    const w=W,h=H;rx.clearRect(0,0,w,h);rx.lineCap='round';
+    for(const d of drops){d.y+=d.v*dt*(1+d.z);d.x+=dt*.03;if(d.y>1.05){d.y=-.05;d.x=Math.random()}if(d.x>1.02)d.x-=1.04;
+      const X=d.x*w,Y=d.y*h,len=10+d.z*20;
+      const n=lit?Math.max(0,1-Math.hypot(X-LP.x,Y-LP.y)/(Math.min(w,h)*.45)):0;
+      rx.strokeStyle=n>0?`rgba(255,214,150,${(.18+n*.5).toFixed(2)})`:`rgba(190,205,230,${(.1+d.z*.16).toFixed(2)})`;
+      rx.lineWidth=.6+d.z*.9;rx.beginPath();rx.moveTo(X,Y);rx.lineTo(X+len*.12,Y+len);rx.stroke()}
+  }
+  rainLoop=requestAnimationFrame(rainFrame);
+}
+function rainOn(v){v=v&&!reduce;if(v===rainVis&&(rainLoop||!v))return;rainVis=v;if(v&&!rainLoop){rPrev=performance.now();rainLoop=requestAnimationFrame(rainFrame)}}
+
+/* ---------- 5. the dot walks the alleys ---------- */
+const cityL=$('cityL'),world=$('world'),tc=$('trail'),tx=tc.getContext('2d'),stps=[...document.querySelectorAll('.stp')];
+let cum=[],tot=0;
+function prepPath(){cum=[0];const p=PATH.pts;for(let i=1;i<p.length;i++)cum.push(cum[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));tot=cum[cum.length-1];setPS()}
+/* the dot starts where the road is already a fifth down the screen: the picture's top edge is never shown */
+let PS=0;function setPS(){if(!PATH||!tot)return;const yT=.2*H/(worldW()/1536),p=PATH.pts;let i=0;while(i<p.length-1&&p[i][1]<yT)i++;PS=Math.min(cum[i]/tot,PATH.st[0][2]-.03)}
+/* the city is bigger than the screen: the camera flies after the dot (left, right, down) and leans in when you scroll fast.
+   The trail is drawn on a strip that follows the dot, not on the whole screen. */
+const worldW=()=>W<760?W*2.4:W*1.5;
+let SW=0,TD=1;function sizeTrail(){TD=Math.min(devicePixelRatio,1.5);const sc=worldW()/1536*1.25;SW=Math.min(W,Math.round(2*(270*sc+110)));tc.style.width=SW+'px';tc.width=SW*TD;tc.height=H*TD;
+  const ww=worldW();world.style.width=ww+'px';world.style.height=(2752*ww/1536)+'px'}
+function pointAt(s){const p=PATH.pts;let i=1;while(i<cum.length-1&&cum[i]<s)i++;const k=(s-cum[i-1])/((cum[i]-cum[i-1])||1);return [p[i-1][0]+(p[i][0]-p[i-1][0])*k,p[i-1][1]+(p[i][1]-p[i-1][1])*k,i]}
+/* p: how far the dot walked (0-1); zx: extra zoom around the dot; pull: how much the dot moves to the middle of the screen;
+   dot: draw the dot itself. Returns where the dot is on the screen. */
+function render(p,zx,pull,dot,cards){
+  const base=worldW(),sc0=base/1536*zoom,ww=1536*sc0,wh=2752*sc0;
+  const [dx,dy,idx]=pointAt(p*tot);
+  const cx0=Math.max(0,Math.min(ww-W,dx*sc0-W/2));
+  const cy0=Math.max(0,Math.min(wh-H,dy*sc0-H*.42));   // never above the top of the picture (Mohammed 2026-12-07: «this stupid cut»)
+  let ex=dx*sc0-cx0,ey=dy*sc0-cy0;
+  const ox=(W/2-ex)*pull,oy=(H/2-ey)*pull;ex+=ox;ey+=oy;
+  const SC=sc0*zx,OX=(ox-cx0)*zx+ex*(1-zx),OY=(oy-cy0)*zx+ey*(1-zx);
+  world.style.transform=`translate3d(${OX.toFixed(1)}px,${OY.toFixed(1)}px,0) scale(${(zoom*zx).toFixed(4)})`;
+  const so=Math.round(Math.max(0,Math.min(W-SW,ex-SW/2)));tc.style.transform=`translate3d(${so}px,0,0)`;
+  tx.setTransform(TD,0,0,TD,0,0);tx.globalCompositeOperation='source-over';tx.clearRect(0,0,SW,H);tx.translate(-so,0);
+  const P=PATH.pts,X=q=>q[0]*SC+OX,Y=q=>q[1]*SC+OY,u=Math.max(.8,SC*1.6),uD=u,uL=Math.max(.8,sc0*1.6*Math.min(zx,1.7));
+  tx.globalCompositeOperation='lighter';
+  for(const st of PATH.st){const on=p>=st[2]-.004,gx=st[0]*SC+OX,gy=st[1]*SC+OY,R=(on?95:30)*uL;if(gy<-R||gy>H+R)continue;
+    const g=tx.createRadialGradient(gx,gy,0,gx,gy,R);g.addColorStop(0,on?'rgba(255,220,150,.95)':'rgba(255,200,120,.22)');g.addColorStop(.3,on?'rgba(255,175,80,.5)':'rgba(255,170,80,.07)');g.addColorStop(1,'rgba(255,150,60,0)');
+    tx.fillStyle=g;tx.beginPath();tx.arc(gx,gy,R,0,7);tx.fill()}
+  if(p>PS+.001){
+    tx.lineCap='round';tx.lineJoin='round';
+    let i0=1;while(i0<idx&&(Y(P[i0])<-80||cum[i0]<PS*tot))i0++;
+    const path=(from)=>{tx.beginPath();tx.moveTo(X(P[from-1]),Y(P[from-1]));for(let i=from;i<idx;i++)tx.lineTo(X(P[i]),Y(P[i]));tx.lineTo(ex,ey)};
+    path(i0);tx.strokeStyle='rgba(255,190,40,.16)';tx.lineWidth=30*uL;tx.stroke();
+    path(i0);tx.strokeStyle='rgba(255,200,50,.38)';tx.lineWidth=13*uL;tx.stroke();
+    tx.globalCompositeOperation='source-over';
+    path(i0);tx.strokeStyle='#ffc61a';tx.lineWidth=6.5*uL;tx.stroke();
+    path(i0);tx.strokeStyle='#fff8d6';tx.lineWidth=2.2*uL;tx.stroke();
+    // the bright head: the last bit of the trail, thicker and whiter
+    let j=idx,len=0;while(j>1&&len<140*uL){len+=Math.hypot(X(P[j-1])-X(P[j-2]),Y(P[j-1])-Y(P[j-2]));j--}
+    const hg=tx.createLinearGradient(X(P[Math.max(0,j-1)]),Y(P[Math.max(0,j-1)]),ex,ey);hg.addColorStop(0,'rgba(255,255,240,0)');hg.addColorStop(1,'rgba(255,255,240,.95)');
+    tx.beginPath();tx.moveTo(X(P[Math.max(0,j-1)]),Y(P[Math.max(0,j-1)]));for(let i=j;i<idx;i++)tx.lineTo(X(P[i]),Y(P[i]));tx.lineTo(ex,ey);tx.strokeStyle=hg;tx.lineWidth=5*uL;tx.stroke();
+  }
+  if(dot){
+    tx.globalCompositeOperation='lighter';
+    const R=62*u*glowBoost,g=tx.createRadialGradient(ex,ey,0,ex,ey,R);
+    g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.14,'rgba(255,225,110,.95)');g.addColorStop(.4,'rgba(255,180,50,.35)');g.addColorStop(1,'rgba(255,160,40,0)');
+    tx.fillStyle=g;tx.beginPath();tx.arc(ex,ey,R,0,7);tx.fill();
+    tx.globalCompositeOperation='source-over';
+    tx.fillStyle='#fffdf2';tx.beginPath();tx.arc(ex,ey,5.5*u,0,7);tx.fill();
+  }
+  let k=-1;if(cards)stps.forEach((e,i)=>{if(p>=+e.dataset.at-.004)k=i});
+  if(p>.95)k=-1;
+  stps.forEach((e,i)=>e.classList.toggle('on',i===k));
+  return [ex,ey];
+}
+
+/* ---------- 6. the door opens with the scroll (60 frames of his clip), then the camera flies into the open doorway ---------- */
+const doorL=$('doorL'),dc=$('doorC'),dx2=dc.getContext('2d'),warm=$('warm'),N=60,FR=new Array(N);let doorLoading=false,lastDoor='';
+function loadDoor(){if(doorLoading)return;doorLoading=true;
+  // coarse frames first, so the door already moves while the rest loads
+  const order=[];for(const st of [12,6,3,1])for(let i=0;i<N;i+=st)if(!order.includes(i))order.push(i);
+  let k=0;const next=()=>{if(k>=order.length)return;const i=order[k++],im=new Image();im.src='media/door/f'+String(i+1).padStart(3,'0')+'.webp';
+    im.decode().then(()=>{FR[i]=im;lastDoor='';kick()}).catch(()=>{}).finally(next)};
+  for(let j=0;j<3;j++)next()}
+function sizeDoor(){const d=Math.min(devicePixelRatio,2);dc.width=W*d;dc.height=H*d;lastDoor=''}
+function frameNear(i){for(let d=0;d<N;d++){if(FR[i-d])return FR[i-d];if(FR[i+d])return FR[i+d]}return null}
+function doorDraw(open,fly,arrive){
+  const fi=Math.round(open*(N-1)),im=frameNear(fi),key=fi+'|'+fly.toFixed(4)+'|'+arrive.toFixed(4)+'|'+(im?im.src:'');
+  if(key===lastDoor)return;lastDoor=key;
+  const w=dc.width,h=dc.height;dx2.clearRect(0,0,w,h);if(!im)return;
+  const s=W/H<.75?Math.max(w/720,h/1280):Math.max(h/1280,w*.55/720);   // phone: the clip fills the screen; wide: big, on its blurred fill
+  const fw=720*s,fh=1280*s,bx=(w-fw)/2,by=(h-fh)/2;
+  const px=bx+.665*fw,py=by+.56*fh;                               // the open doorway, where the fire is
+  const f=eo(fly),z=(1+fly*fly*3.5)*arrive;
+  const cx=px+(w/2-px)*f,cy=py+(h/2-py)*f;
+  dx2.imageSmoothingQuality='high';dx2.save();dx2.translate(cx,cy);dx2.scale(z,z);dx2.translate(-px,-py);dx2.drawImage(im,bx,by,fw,fh);dx2.restore();
+}
+
+/* ---------- the spark: from the lantern he lit to the start of the dot's road ---------- */
+const spark=$('spark'),sparkG=[...spark.children],flash=$('flash');
+const trailPts=[];
+
+/* ---------- one loop for the whole trip ---------- */
+let glowBoost=1,loop=0,prev=0,lastS=-1,cur=0,zoom=1,camGone=false,asked3=false,vis={};
+function show(el,on){if(vis[el.id]!==on){vis[el.id]=on;el.style.visibility=on?'visible':'hidden'}}
+function kick(){if(!loop){prev=performance.now();loop=requestAnimationFrame(frame)}}
+function frame(now){
+  loop=0;
+  const dt=Math.min(.05,Math.max(.001,(now-prev)/1000));prev=now;
+  const s=S();let busy=false;
+  /* 1. the camera rises above the alley */
+  const k=clamp(s/A1),ek=sm(0,1,k);
+  if(k<1){alley.style.transform=`translate3d(0,${(ek*.03*H).toFixed(1)}px,0) scale(${(1+ek*.12).toFixed(4)})`;alley.style.opacity=(1-sm(.25,.75,k)).toFixed(3)}
+  show(alley,k<1);rainOn(k<.3);rc.style.opacity=(1-sm(.1,.3,k)).toFixed(3);
+  if(k>.22){if(talk&&talk.rig===rigA)stopTalk();if(!lit)light(false)}
+  /* 2. the dot */
+  const e=clamp((s-B1)/(C1-B1));
+  const cityVis=k>.08&&s<C1+.02;show(cityL,cityVis);
+  if(PATH&&cityVis){
+    cityL.style.opacity=sm(.12,.6,k).toFixed(3);
+    const tg=(PS+clamp((s-A1)/(B1-A1))*(PEND-PS))*tot,prevCur=cur;
+    if(k<1)cur=tg;else{cur+=(tg-cur)*Math.min(1,dt*6);if(Math.abs(tg-cur)<.3)cur=tg}
+    if(Math.abs(tg-cur)>.3)busy=true;
+    const walking=k>=1&&e<=0;
+    const speed=walking?Math.abs(cur-prevCur)/dt/tot:0;
+    const zt=1+(reduce?0:Math.min(.28,speed*.9));
+    zoom+=(zt-zoom)*Math.min(1,dt*(zt>zoom?5:2.2));if(Math.abs(zoom-zt)>.002)busy=true;
+    // rising: the city comes from close to far; at the end: we fall into the dot
+    const zx=(1+(1-eo(k))*1.3)*(1+e*e*e*9),pull=sm(0,1,e);glowBoost=1+e*e*6;
+    const t=sm(.06,.9,k);                                         // the spark's flight
+    const [ex,ey]=render(cur/tot,zx,pull,!lit||t>=1,k>=1&&e<=0);if(k>.5&&sayA.textContent!=='انزل لتحت 👇')sayA.textContent='انزل لتحت 👇';
+    /* the spark */
+    if(lit&&k>.04&&k<1){
+      const sa=1+ek*.12,ty=ek*.03*H,oy=.3*H;
+      const x0=W/2+(LP.x-W/2)*sa,y0=ty+oy+(LP.y-oy)*sa,mx=(x0+ex)/2,my=Math.min(y0,ey)-H*.18;
+      const at=u=>{const a=1-u;return [a*a*x0+2*a*u*mx+u*u*ex,a*a*y0+2*a*u*my+u*u*ey]};
+      spark.style.opacity='1';
+      sparkG.forEach((g,i)=>{const [x,y]=at(Math.max(0,t-i*.035));g.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(1-i*.18).toFixed(2)})`});
+    }else spark.style.opacity='0';
+  }else spark.style.opacity='0';
+  /* 3. the light fills the screen, and the door is there */
+  const fl=s<C1?sm(.35,.92,e):1-sm(C1,C1+.45,s);
+  flash.style.opacity=fl.toFixed(3);
+  const doorVis=s>B1+(C1-B1)*.55;show(doorL,doorVis);
+  if(doorVis){
+    if(!doorLoading)loadDoor();
+    doorL.style.opacity=(s<C1?sm(.6,1,e):1).toFixed(3);
+    const open=clamp((s-C1-.1)/(D1-C1-.1)),fly=clamp((s-D1)/(E1-D1)),arrive=1+(1-sm(C1-.25,C1+.5,s))*.3;
+    doorDraw(open,fly,arrive);
+    warm.style.opacity=sm(.25,.7,fly).toFixed(3);
+    const g=1-sm(.72,1,fly);cam.style.opacity=g.toFixed(3);
+    const gone=g<=0;if(gone!==camGone){camGone=gone;cam.style.visibility=gone?'hidden':'visible'}
+  }else{warm.style.opacity='0';if(camGone){camGone=false;cam.style.visibility='visible'}cam.style.opacity='1'}
+  /* sound and the room */
+  if(!sentDone)setZone(s<B1+.3?'rain':'fire');
+  if(s>=E1-.12&&!asked3)askHow();
+  if(s>B1-1.2&&!doorLoading)loadDoor();
+  if(busy||Math.abs(s-lastS)>1e-5){lastS=s;loop=requestAnimationFrame(frame)}
+}
+addEventListener('scroll',kick,{passive:true});
+/* the camera is 100svh tall: the phone's bar coming and going does not resize anything */
+let sizedW=0,sizedH=0;
+function resize(){W=innerWidth;H=cam.clientHeight||innerHeight;measure();
+  if(W!==sizedW||H!==sizedH){sizedW=W;sizedH=H;sizeRain();sizeTrail();sizeDoor()}
+  placeNight();setPS();lastS=-1;kick()}
+addEventListener('resize',resize);addEventListener('load',()=>{measure();kick();setTimeout(loadDoor,4000)});
+resize();
+
+/* ---------- 7. «كيف بدك تحكيلي؟» ---------- */
+const sayR=$('sayR');
+const CH=[...document.querySelectorAll('#pChoose .choice')];
+function revealCh(){$('pChoose').classList.add('live');CH.forEach((c,i)=>setTimeout(()=>c.classList.add('in'),i*160))}
+function askHow(){asked3=true;setTimeout(revealCh,9000);   // never left empty, even if the voice does not play
+  when('l3',()=>{$('pChoose').classList.add('live');say('l3',rigR,sayR,{tick:(t,T)=>{rigR.set(t>T.L.words[3][1]-.1?'hands':'base');
+      for(const c of CH)if(t>=T.L.words[+c.dataset.w][1]-.05)c.classList.add('in')},   // each way lights up when he says it
+    end:()=>{rigR.set('base');rigR.nod();revealCh()}})})}
+// opened lower on the page (a reload): ask when the room is on screen
+new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!asked3&&scrollY>tripTop+H*E1-2)askHow()},{threshold:[.3]}).observe($('panel'));
+
+/* ---------- panes ---------- */
+let way=null;
+function pane(id){document.querySelectorAll('#panel>.pane').forEach(p=>p.hidden=p.id!==id);
+  if(id!=='pVoice'&&typeof mr!=='undefined'&&mr&&mr.state==='recording')recOff();
+  if(id!=='pChoose'&&id!=='pLast'&&id!=='pSent')way=id;
+  const r=$('panel').getBoundingClientRect();if(r.top<0||r.top>H*.8)scrollTo({top:scrollY+r.top-H*(innerWidth/innerHeight>=.9?0:.5),behavior:reduce?'auto':'smooth'})}
+/* the phone's back button goes back one step here too, not out of the page */
+function ahead(id){try{history.pushState({hk:id},'')}catch(e){}pane(id)}
+function goBack(to){if(history.state&&history.state.hk){history.back()}else pane(to)}
+addEventListener('popstate',e=>{if(sentDone)return;const id=(e.state&&e.state.hk)||'pChoose';stopTalk();pane(id)});
+document.querySelectorAll('.choice[data-go]').forEach(b=>b.addEventListener('click',()=>{if(!AC)firstTap();stopTalk();revealCh();ahead(b.dataset.go)}));
+document.querySelectorAll('.back[data-go]').forEach(b=>b.addEventListener('click',()=>{stopTalk();goBack(b.dataset.go)}));
+$('lastBack').addEventListener('click',()=>goBack(way||'pChoose'));
+function toLast(){ahead('pLast');rigR.nod()}
+/* the lantern on the table */
+const tl=$('tl');
+function gulp(){tl.classList.remove('gulp');void tl.offsetWidth;tl.classList.add('gulp')}
+
+/* ---------- 8a. voice ---------- */
+let mr=null,chunks=[],recStart=0,recTimer=0,recBlob=null,micAn=null,micStream=null,lastLoud=0,helpI=0,nodAt=0;
+const HELP=['مين كان هونيك؟','شو صار بعدها؟','شو اللي تغيّر؟','شو تعلّمت؟'];
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+async function recOn(){
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    const type=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+    mr=new MediaRecorder(micStream,type?{mimeType:type}:undefined);chunks=[];
+    mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    mr.onstop=()=>{recBlob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});$('recPlay').src=URL.createObjectURL(recBlob);$('recDone').hidden=false;$('recBox').hidden=true;micStream.getTracks().forEach(t=>t.stop());rigR.nod()};
+    mr.start(1000);recStart=performance.now();lastLoud=recStart;nodAt=recStart+6000;$('rec').classList.add('on');$('rec').textContent='⏹';
+    if(AC){const src=AC.createMediaStreamSource(micStream);micAn=AC.createAnalyser();micAn.fftSize=512;src.connect(micAn)}
+    duck=.25;ambTick();recLoop();
+  }catch(e){$('recBox').hidden=true;$('recFail').hidden=false}
+}
+function recOff(){if(mr&&mr.state!=='inactive')mr.stop();$('rec').classList.remove('on');$('rec').textContent='🎙️';cancelAnimationFrame(recTimer);$('helpQ').textContent='';duck=1;ambTick();$('rec').style.setProperty('--lv',0);tl.style.setProperty('--lv',0)}
+const lvBuf=new Uint8Array(512);
+function recLoop(now=performance.now()){
+  const s=(now-recStart)/1000;$('recT').textContent=fmt(s)+' / 3:00';
+  let lv=0;if(micAn){micAn.getByteTimeDomainData(lvBuf);let m=0;for(const v of lvBuf)m=Math.max(m,Math.abs(v-128));lv=Math.min(1,m/60)}
+  $('rec').style.setProperty('--lv',lv.toFixed(2));tl.style.setProperty('--lv',lv.toFixed(2));   // the flame moves with his voice
+  if(lv>.12)lastLoud=now;
+  if(now-lastLoud>4000){$('helpQ').textContent=HELP[helpI%4];if(now-lastLoud>9000){helpI++;lastLoud=now-4000}}else if(now-lastLoud<300)$('helpQ').textContent='';
+  if(now>nodAt){rigR.nod();nodAt=now+6000+Math.random()*4000}
+  if(s>=180){recOff();return}
+  recTimer=requestAnimationFrame(recLoop);
+}
+$('rec').addEventListener('click',()=>{if(!AC)firstTap();if(mr&&mr.state==='recording')recOff();else recOn()});
+$('recAgain').addEventListener('click',()=>{recBlob=null;$('recDone').hidden=true;$('recBox').hidden=false;$('recT').textContent='0:00 / 3:00'});
+$('recKeep').addEventListener('click',toLast);
+$('recFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;recBlob=f;$('recPlay').src=URL.createObjectURL(f);$('recFail').hidden=true;$('recDone').hidden=false;rigR.nod()});
+
+/* ---------- 8b. write: the 3 questions, minute meter, banned words (from v3) ---------- */
+const QS=[['بداية القصة','شو الموقف اللي صار؟ بدون أسماء حقيقية.','مثلاً: كان في ولد بالحارة كل يوم…'],['نقطة التحوّل','شو اللحظة اللي غيّرت كل شي؟','مثلاً: بيوم من الأيام شاف…'],['العبرة','شو الرسالة اللي بدك الناس تتعلّمها؟','مثلاً: تعلّمت إنو…']];
+const WPS=1.5,LIMIT=60,MAXS=66,ans=['','',''];let step=0,prevCount=0;
+const norm=s=>s.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const BAN=['اغتصاب','اغتصب','اغتصبها','اغتصبه','يغتصب','تحرش','مخدرات','مخدر','حشيش','كوكايين','هيروين','كريستال','بوليس','شرطه','الشرطه','مطارده','مطاردات','يطارد','طارد','طاردته','طاردتهم'];
+const banned=s=>{for(let w of norm(s).split(/[\s،,.!؟?؛:"'()\-]+/)){if(!w)continue;const f=[w,w.replace(/^(و|ف|ب|ل|ك)/,''),w.replace(/^(وال|فال|بال|لل|كال|ال)/,'')];if(f.some(x=>BAN.includes(x)))return true}return false};
+const count=s=>s.trim().split(/\s+/).filter(Boolean).length;
+const totalWords=()=>ans.reduce((a,s)=>a+count(s),0);
+const txt=$('txt');
+function check(){
+  const w=totalWords(),sec=Math.round(w/WPS);
+  $('secTxt').textContent='حكايتك هلّق '+sec+' ثانية من '+LIMIT;$('wTxt').textContent=w+' كلمة';
+  $('bar').style.width=Math.min(100,sec/MAXS*100)+'%';$('bar').className=sec>MAXS?'over':sec>LIMIT?'warn':'';
+  let msg='';if(banned(ans[step]))msg='هالحكاية ما بتناسب حكايا القنديل، لأنها لكل العيلة. جرّب حكاية تانية.';else if(sec>MAXS)msg='حكايتك صارت أطول من دقيقة. قصّرها شوي لتكمّل.';
+  $('warn').textContent=msg;txt.classList.toggle('bad',!!msg);
+  $('wNext').disabled=!!msg||count(ans[step])<5;
+}
+function showQ(){const q=QS[step];$('wq').innerHTML=q[0]+'<small>'+q[1]+'</small>';txt.value=ans[step];txt.placeholder=q[2];prevCount=finished(ans[step]).n;
+  [...$('dots').children].forEach((d,i)=>{if(d.tagName==='I')d.classList.toggle('on',i<=step)});$('dotTxt').textContent=(step+1)+' من 3';$('wBack').disabled=step===0;$('wNext').textContent=step===2?'خلص، كمّل':'كمّل';check()}
+const finished=v=>{const d=v.trim().split(/\s+/).filter(Boolean);return {d,n:/\s$/.test(v)?d.length:Math.max(0,d.length-1)}};
+let flying=0;
+/* every finished word flies into the lantern on the table */
+function fly(word){
+  if(flying>8||reduce)return;flying++;
+  const r=txt.getBoundingClientRect(),t=tl.getBoundingClientRect();
+  const el=document.createElement('span');el.className='flyword';el.textContent=word;document.body.appendChild(el);
+  const x0=r.left+r.width*(.25+Math.random()*.5),y0=r.top+Math.min(r.height*.5,60),x1=t.left+t.width*.5,y1=t.top+t.height*.55;
+  const a=el.animate([{transform:`translate(${x0}px,${y0}px) translate(-50%,-50%) scale(1)`,opacity:1},{transform:`translate(${x1}px,${y1}px) translate(-50%,-50%) scale(.25)`,opacity:.2}],{duration:900+Math.random()*300,easing:'cubic-bezier(.5,0,.8,.4)'});
+  a.onfinish=()=>{el.remove();flying--;gulp()};
+}
+txt.addEventListener('input',()=>{ans[step]=txt.value;const {d,n}=finished(txt.value);
+  if(n>prevCount)d.slice(prevCount,n).slice(-5).forEach((w,i)=>setTimeout(()=>fly(w),i*110));
+  if(/[.!؟?]\s*$/.test(txt.value)&&n>prevCount)rigR.nod();
+  prevCount=n;check()});
+$('wBack').addEventListener('click',()=>{if(step>0){step--;showQ()}});
+$('wNext').addEventListener('click',()=>{rigR.nod();if(step<2){step++;showQ();txt.focus({preventScroll:true})}else toLast()});
+showQ();
+
+/* ---------- 8c. pdf ---------- */
+let pdfFile=null;
+function takePdf(f){
+  $('pdfWarn').textContent='';
+  if(!f)return;
+  if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){$('pdfWarn').textContent='لازم يكون الملف PDF.';return}
+  if(f.size>10*1024*1024){$('pdfWarn').textContent='الملف أكبر من 10 ميغا. جرّب ملف أصغر.';return}
+  pdfFile=f;$('pdfName').textContent=f.name;$('pdfPages').textContent='';$('paper').hidden=false;$('pdfKeep').hidden=false;rigR.nod();gulp();
+  f.arrayBuffer().then(b=>{const s=new TextDecoder('latin1').decode(b);const n=(s.match(/\/Type\s*\/Page(?!s)/g)||[]).length;if(n)$('pdfPages').textContent=n+(n===1?' صفحة':n<=10?' صفحات':' صفحة')}).catch(()=>{});
+}
+$('pdf').addEventListener('change',e=>takePdf(e.target.files[0]));
+const drop=$('drop');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');takePdf(e.dataTransfer.files[0])});
+$('pdfKeep').addEventListener('click',toLast);
+
+/* ---------- 9-10. last step, sent: his story's spark leaves the lantern and stops at the first station ---------- */
+let sentDone=false;
+$('consent').addEventListener('change',()=>$('send').disabled=!$('consent').checked);
+$('send').addEventListener('click',()=>{
+  // where the stories go is decided later (Mohammed, 2026-12-07: email or WhatsApp). Nothing leaves this device yet.
+  const story={way,at:Date.now(),email:$('email').value.trim(),text:way==='pWrite'?{start:ans[0],turn:ans[1],lesson:ans[2]}:null,file:way==='pPdf'&&pdfFile?pdfFile.name:null,voice:way==='pVoice'&&recBlob?recBlob.size:null};
+  window.__story=story;
+  sentDone=true;pane('pSent');$('room').classList.add('dawn');setZone('dawn');
+  when('l4',()=>say('l4',rigR,sayR,{end:()=>rigR.nod()}));
+  setTimeout(storySpark,reduce?0:450);
+});
+const miniC=$('miniC'),mx=miniC.getContext('2d'),cityImg=world.querySelector('img');
+function storySpark(){
+  // 1) a spark jumps out of the table lantern into the little map
+  const a=tl.getBoundingClientRect(),b=miniC.getBoundingClientRect();
+  const x0=a.left+a.width/2,y0=a.top+a.height*.55,x1=b.left+b.width*.62,y1=b.top+b.height*.08;
+  const go=()=>{miniRun()};
+  if(reduce||!PATH){go();return}
+  const el=document.createElement('span');el.className='flyspark';document.body.appendChild(el);
+  const midX=(x0+x1)/2,midY=Math.min(y0,y1)-120;
+  const kf=[];for(let i=0;i<=12;i++){const u=i/12,v=1-u;kf.push({transform:`translate(${v*v*x0+2*v*u*midX+u*u*x1}px,${v*v*y0+2*v*u*midY+u*u*y1}px) scale(${1-u*.4})`,opacity:u>.9?0:1})}
+  el.animate(kf,{duration:1100,easing:'ease-in-out'}).onfinish=()=>{el.remove();go()};
+}
+function miniRun(){
+  const d=Math.min(devicePixelRatio,2),cw=miniC.clientWidth,ch=miniC.clientHeight;miniC.width=cw*d;miniC.height=ch*d;
+  // the part of the city between the start of the road and the first station
+  const st=PATH.st[0],vw=Math.max(760,(640)*cw/ch),vh=vw*ch/cw,x0=Math.min(1536-vw,Math.max(0,645-vw/2)),y0=0,sc=cw/vw;
+  const P=PATH.pts,end=st[2]*tot,T0=performance.now(),D=reduce?1:2600;
+  const X=q=>(q[0]-x0)*sc,Y=q=>(q[1]-y0)*sc;
+  (function draw(now){
+    const k=Math.min(1,(now-T0)/D),e=eo(k),s=e*end,[ex,ey,idx]=pointAt(s);
+    mx.setTransform(d,0,0,d,0,0);mx.globalCompositeOperation='source-over';
+    if(cityImg.complete)mx.drawImage(cityImg,x0,y0,vw,vh,0,0,cw,ch);else{mx.fillStyle='#0b1019';mx.fillRect(0,0,cw,ch)}
+    mx.fillStyle='rgba(6,8,13,.35)';mx.fillRect(0,0,cw,ch);
+    mx.lineCap='round';mx.lineJoin='round';
+    const path=()=>{mx.beginPath();mx.moveTo(X(P[0]),Y(P[0]));for(let i=1;i<idx;i++)mx.lineTo(X(P[i]),Y(P[i]));mx.lineTo(X([ex,ey]),Y([ex,ey]))};
+    mx.globalCompositeOperation='lighter';path();mx.strokeStyle='rgba(255,200,50,.35)';mx.lineWidth=10;mx.stroke();
+    mx.globalCompositeOperation='source-over';path();mx.strokeStyle='#ffc61a';mx.lineWidth=4;mx.stroke();path();mx.strokeStyle='#fff8d6';mx.lineWidth=1.4;mx.stroke();
+    mx.globalCompositeOperation='lighter';
+    const on=k>=1,gx=X(st),gy=Y(st),R=on?70:26,g=mx.createRadialGradient(gx,gy,0,gx,gy,R);
+    g.addColorStop(0,on?'rgba(255,220,150,.95)':'rgba(255,200,120,.3)');g.addColorStop(.35,on?'rgba(255,175,80,.45)':'rgba(255,170,80,.08)');g.addColorStop(1,'rgba(255,150,60,0)');
+    mx.fillStyle=g;mx.beginPath();mx.arc(gx,gy,R,0,7);mx.fill();
+    const hx=X([ex,ey]),hy=Y([ex,ey]),h=mx.createRadialGradient(hx,hy,0,hx,hy,34);
+    h.addColorStop(0,'rgba(255,255,235,1)');h.addColorStop(.18,'rgba(255,225,110,.9)');h.addColorStop(1,'rgba(255,160,40,0)');
+    mx.fillStyle=h;mx.beginPath();mx.arc(hx,hy,34,0,7);mx.fill();
+    if(k<1)requestAnimationFrame(draw);else $('track').firstElementChild.classList.add('on');
+  })(T0);
+}
+
+window.__hk={rigA,rigR,light,say,get talk(){return talk},S,seg:{A1,B1,C1,D1,E1},get tripTop(){return tripTop},kick};
+}
+</script>
+</body>
+</html>
