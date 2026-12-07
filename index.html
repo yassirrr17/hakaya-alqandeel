@@ -367,6 +367,8 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
         <p>ما زبط الميكروفون هون. سجّل رسالة صوتية بتلفونك وابعتها من هون:</p>
         <label class="drop" for="recFile">🎧 اختار ملف الصوت</label>
         <input type="file" id="recFile" accept="audio/*" hidden>
+        <p class="warnmsg" id="recWarn" role="alert"></p>
+        <button class="btn ghost" type="button" id="recRetry">جرّب الميكروفون كمان مرة</button>
       </div>
     </div>
 
@@ -378,7 +380,7 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
       <textarea id="txt" maxlength="12000" aria-label="اكتب هون" placeholder="مثلاً: كان في ولد بالحارة كل يوم…"></textarea>
       <div class="meter"><div class="row"><span id="secTxt">احكي براحتك، ما في حد.</span><span id="wTxt">0 كلمة</span></div></div>
       <p class="warnmsg" id="warn" role="alert"></p>
-      <div class="row"><button class="btn ghost" id="wBack" type="button" disabled>رجوع</button><button class="btn" id="wNext" type="button" disabled>كمّل</button></div>
+      <div class="row"><button class="btn ghost" id="wBack" type="button">رجوع</button><button class="btn" id="wNext" type="button" disabled>كمّل</button></div>
     </div>
 
     <!-- pdf -->
@@ -762,7 +764,7 @@ function onScroll(){
   const room=inRoom(),s=room?E1+1:S();
   if(!gest){
     if(s>STOPS[ci]+.05&&ci<last){gest=true;goStop(ci+1)}             // even a strong swipe goes ONE stop
-    else if(!room&&s<STOPS[ci]-.05&&ci>0){gest=true;goStop(ci-1)}}
+    else if(!room&&s<STOPS[ci]-(ci===last?.3:.05)&&ci>0){gest=true;goStop(ci-1)}}   // in the room a small scroll up does not throw him out: the page settles back
   clearTimeout(endT);endT=setTimeout(scrollEnd,170)}
 function scrollEnd(){if(touching){endT=setTimeout(scrollEnd,170);return}
   const was=gest;gest=false;
@@ -792,16 +794,26 @@ new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!asked3&&sc
 
 /* ---------- panes ---------- */
 let way=null;
-function pane(id){document.querySelectorAll('#panel>.pane').forEach(p=>p.hidden=p.id!==id);
+/* the last step opens only when there is a story to send (a phone's forward button could bring him there empty) */
+const hasStory=()=>way==='pVoice'?!!recBlob:way==='pPdf'?!!pdfFile:way==='pWrite'?ans.every(a=>count(a)>=5):false;
+function pane(id){
+  if((id==='pLast'||id==='pSent')&&!sentDone&&!hasStory()){id=way||'pChoose';if(id==='pWrite'){step=Math.max(0,ans.findIndex(a=>count(a)<5));showQ()}
+    try{const i=(history.state&&history.state.i)|0;history.replaceState(id==='pChoose'?(i?{i}:null):id==='pWrite'?{hk:id,step,i}:{hk:id,i},'')}catch(e){}}
+  document.querySelectorAll('#panel>.pane').forEach(p=>p.hidden=p.id!==id);
   if(id!=='pVoice'&&typeof mr!=='undefined'&&mr&&mr.state==='recording')recOff();
   if(id!=='pChoose'&&id!=='pLast'&&id!=='pSent')way=id;
   const r=$('panel').getBoundingClientRect();if(r.top<0||r.top>H*.8)scrollTo({top:scrollY+r.top-H*(innerWidth/innerHeight>=.9?0:.5),behavior:reduce?'auto':'smooth'})}
 /* the phone's back button goes back one step here too, not out of the page */
-function ahead(id){try{history.pushState({hk:id},'')}catch(e){}pane(id)}
+const hi=()=>(history.state&&history.state.i)|0;   // how many of our steps are on the phone's back button
+const push=st=>{try{history.pushState({...st,i:hi()+1},'')}catch(e){}};
+function ahead(id){push({hk:id});pane(id)}
 function goBack(to){if(history.state&&history.state.hk){history.back()}else pane(to)}
-addEventListener('popstate',e=>{if(sentDone)return;const id=(e.state&&e.state.hk)||'pChoose';stopTalk();pane(id)});
-document.querySelectorAll('.choice[data-go]').forEach(b=>b.addEventListener('click',()=>{if(!AC)firstTap();stopTalk();revealCh();ahead(b.dataset.go)}));
-document.querySelectorAll('.back[data-go]').forEach(b=>b.addEventListener('click',()=>{stopTalk();goBack(b.dataset.go)}));
+addEventListener('popstate',e=>{if(sentDone)return;const st=e.state||{},id=st.hk||'pChoose';stopTalk();
+  if(id==='pWrite'){step=st.step|0;showQ()}   // each writing step is a step for the phone's back button too
+  pane(id)});
+document.querySelectorAll('.choice[data-go]').forEach(b=>b.addEventListener('click',()=>{if(!AC)firstTap();stopTalk();revealCh();
+  if(b.dataset.go==='pWrite'){step=0;showQ();push({hk:'pWrite',step:0});pane('pWrite')}else ahead(b.dataset.go)}));
+document.querySelectorAll('.back[data-go]').forEach(b=>b.addEventListener('click',()=>{stopTalk();if(b.closest('#pWrite')&&step>0)return $('wBack').click();goBack(b.dataset.go)}));   // in writing it goes back one question
 $('lastBack').addEventListener('click',()=>goBack(way||'pChoose'));
 function toLast(){ahead('pLast');rigR.nod()}
 /* the lantern on the table */
@@ -839,7 +851,8 @@ function recLoop(now=performance.now()){
 $('rec').addEventListener('click',()=>{if(!AC)firstTap();if(mr&&mr.state==='recording')recOff();else recOn()});
 $('recAgain').addEventListener('click',()=>{recBlob=null;$('recDone').hidden=true;$('recBox').hidden=false;$('recT').textContent='0:00 / 3:00'});
 $('recKeep').addEventListener('click',toLast);
-$('recFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>MAXF){alert('ملف الصوت أكبر من 4 ميغا. سجّل رسالة أقصر.');return}recBlob=f;$('recPlay').src=URL.createObjectURL(f);$('recFail').hidden=true;$('recDone').hidden=false;rigR.nod()});
+$('recRetry').addEventListener('click',()=>{$('recFail').hidden=true;$('recBox').hidden=false;recOn()});
+$('recFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('recWarn').textContent='';if(f.size>MAXF){$('recWarn').textContent='ملف الصوت أكبر من 4 ميغا. سجّل رسالة أقصر.';return}recBlob=f;$('recPlay').src=URL.createObjectURL(f);$('recFail').hidden=true;$('recDone').hidden=false;rigR.nod()});
 
 /* ---------- 8b. write: the 3 questions, minute meter, banned words (from v3) ---------- */
 const QS=[['بداية القصة','شو الموقف اللي صار؟ بدون أسماء حقيقية.','مثلاً: كان في ولد بالحارة كل يوم…'],['نقطة التحوّل','شو اللحظة اللي غيّرت كل شي؟','مثلاً: بيوم من الأيام شاف…'],['العبرة','شو الرسالة اللي بدك الناس تتعلّمها؟','مثلاً: تعلّمت إنو…']];
@@ -859,7 +872,7 @@ function check(){
   $('wNext').disabled=!!msg||count(ans[step])<5;
 }
 function showQ(){const q=QS[step];$('wq').innerHTML=q[0]+'<small>'+q[1]+'</small>';txt.value=ans[step];txt.placeholder=q[2];prevCount=finished(ans[step]).n;
-  [...$('dots').children].forEach((d,i)=>{if(d.tagName==='I')d.classList.toggle('on',i<=step)});$('dotTxt').textContent=(step+1)+' من 3';$('wBack').hidden=step===0;$('pWrite').querySelector('.back').hidden=step>0;$('wNext').textContent=step===2?'خلص، كمّل':'كمّل';check()}
+  [...$('dots').children].forEach((d,i)=>{if(d.tagName==='I')d.classList.toggle('on',i<=step)});$('dotTxt').textContent=(step+1)+' من 3';$('wBack').hidden=true;$('wNext').textContent=step===2?'خلص، كمّل':'كمّل';check()}
 const finished=v=>{const d=v.trim().split(/\s+/).filter(Boolean);return {d,n:/\s$/.test(v)?d.length:Math.max(0,d.length-1)}};
 let flying=0;
 /* every finished word flies into the lantern on the table */
@@ -875,8 +888,8 @@ txt.addEventListener('input',()=>{ans[step]=txt.value;const {d,n}=finished(txt.v
   if(n>prevCount)d.slice(prevCount,n).slice(-5).forEach((w,i)=>setTimeout(()=>fly(w),i*110));
   if(/[.!؟?]\s*$/.test(txt.value)&&n>prevCount)rigR.nod();
   prevCount=n;check()});
-$('wBack').addEventListener('click',()=>{if(step>0){step--;showQ()}});
-$('wNext').addEventListener('click',()=>{rigR.nod();if(step<2){step++;showQ();txt.focus({preventScroll:true})}else toLast()});
+$('wBack').addEventListener('click',()=>{if(step<=0)return;const h=history.state;if(h&&h.hk==='pWrite'&&h.step===step)history.back();else{step--;showQ()}});
+$('wNext').addEventListener('click',()=>{rigR.nod();if(step<2){step++;push({hk:'pWrite',step});showQ();txt.focus({preventScroll:true})}else toLast()});
 showQ();
 
 /* ---------- 8c. pdf ---------- */
@@ -889,7 +902,7 @@ function takePdf(f){
   pdfFile=f;$('pdfName').textContent=f.name;$('pdfPages').textContent='';$('paper').hidden=false;$('pdfKeep').hidden=false;rigR.nod();gulp();
   f.arrayBuffer().then(b=>{const s=new TextDecoder('latin1').decode(b);const n=(s.match(/\/Type\s*\/Page(?!s)/g)||[]).length;if(n)$('pdfPages').textContent=n+(n===1?' صفحة':n<=10?' صفحات':' صفحة')}).catch(()=>{});
 }
-$('pdf').addEventListener('change',e=>takePdf(e.target.files[0]));
+$('pdf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';takePdf(f)});   // the same file can be picked again
 const drop=$('drop');
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
 drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
@@ -914,12 +927,13 @@ async function sendStory(){
     if(!r2.ok)throw new Error('file')}
 }
 $('send').addEventListener('click',async()=>{
-  const b=$('send');if(b.dataset.busy)return;b.dataset.busy='1';b.disabled=true;b.textContent='عم نبعتها…';$('sendWarn').textContent='';
+  const b=$('send');if(b.dataset.busy)return;if(!hasStory()){pane('pLast');return}b.dataset.busy='1';b.disabled=true;b.textContent='عم نبعتها…';$('sendWarn').textContent='';
   try{await sendStory()}catch(e){
     b.dataset.busy='';b.disabled=!$('consent').checked;b.textContent='ابعت حكايتك';
     $('sendWarn').textContent=e.message==='size'?'الملف أكبر من 4 ميغا. سجّل أقصر، أو اختار ملف أصغر.':'ما زبط الإرسال. تأكّد من النت وجرّب كمان مرة.';
     return}
-  sentDone=true;pane('pSent');$('room').classList.add('dawn');setZone('dawn');
+  sentDone=true;pane('pSent');{const i=hi();if(i)history.go(-i)}   // sent: our steps leave the back button, so one press leaves the page as usual
+  $('room').classList.add('dawn');setZone('dawn');
   when('l4',()=>say('l4',rigR,sayR,{end:()=>rigR.nod()}));
   setTimeout(storySpark,reduce?0:450);
 });
