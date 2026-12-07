@@ -3,6 +3,7 @@
 //   story.json  (how they told it, the text, the contact they left)
 //   voice.*     (their recording)   or   story.pdf
 // He reads them in Vercel: Storage -> the Blob store -> stories/.
+// The store is PRIVATE (Mohammed made it so, 2026-12-07): only he sees the stories, in Vercel.
 // Needs BLOB_READ_WRITE_TOKEN, which Vercel adds by itself when the Blob store is connected to this project.
 import { put } from '@vercel/blob';
 
@@ -31,7 +32,7 @@ export async function POST(request) {
     const body = await request.arrayBuffer();
     if (!body.byteLength || body.byteLength > MAXF) return json({ ok: false, why: 'size' }, 413);
     const name = part === 'pdf' ? 'story.pdf' : `voice.${ext}`;
-    await put(`stories/${id}/${name}`, body, { access: 'public', addRandomSuffix: true, contentType: request.headers.get('content-type') || undefined });
+    await put(`stories/${id}/${name}`, body, { access: 'private', addRandomSuffix: true, contentType: request.headers.get('content-type') || undefined });
     return json({ ok: true });
   }
 
@@ -53,7 +54,7 @@ export async function POST(request) {
   };
   if (story.way === 'written' && !(story.text.start + story.text.turn + story.text.lesson).trim()) return json({ ok: false, why: 'empty' }, 400);
   const id = newId();
-  await put(`stories/${id}/story.json`, JSON.stringify(story, null, 2), { access: 'public', addRandomSuffix: true, contentType: 'application/json; charset=utf-8' });
+  await put(`stories/${id}/story.json`, JSON.stringify(story, null, 2), { access: 'private', addRandomSuffix: true, contentType: 'application/json; charset=utf-8' });
   return json({ ok: true, id });
 }
 
