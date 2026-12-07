@@ -11,7 +11,9 @@
    and becomes the dot -> the dot walks the alleys -> we zoom into the dot -> the door opens with the scroll -> we fly
    through the doorway into the warm room. Smooth: only transform/opacity move, small canvases, nothing full-screen blurred. */
 @font-face{font-family:Beiruti;src:url("media/beiruti.woff") format("woff"),url("../Beiruti.ttf") format("truetype");font-weight:200 900;font-display:swap}
-:root{color-scheme:dark;--night:#06080d;--warm:#1a110a;--card:#211912;--line:#4a3a28;--ink:#fbf1de;--soft:#d8c7aa;--gold:#f2b544;--flame:#ffd98a;--olive:#7d8b55;--bad:#e0604a}
+:root{--bar:0px;color-scheme:dark;--night:#06080d;--warm:#1a110a;--card:#211912;--line:#4a3a28;--ink:#fbf1de;--soft:#d8c7aa;--gold:#f2b544;--flame:#ffd98a;--olive:#7d8b55;--bad:#e0604a}
+/* the part of the screen that Chrome's bar covers when it shows: words at the bottom stay above it */
+@supports (height:1svh){:root{--bar:calc(100lvh - 100svh)}}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--night)}
 body{margin:0;background:var(--night);color:var(--ink);font:20px/1.65 Beiruti,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -35,15 +37,16 @@ img{user-select:none;-webkit-user-drag:none}
 .cover>img,.cover>picture>img{position:absolute;inset:0;width:100%;height:100%}
 
 /* ---------- the trip: one camera that never cuts ---------- */
-#trip{position:relative;z-index:2;height:740svh}
-#trip .cam{position:sticky;top:0;height:100svh;overflow:hidden;background:#05070c}
+#trip{position:relative;z-index:2;height:740vh}
+#stops{position:absolute;inset:0;pointer-events:none}#stops i{position:absolute;left:0;width:1px;height:1px}
+#trip .cam{position:sticky;top:0;height:100vh;overflow:hidden;background:#05070c}
 .layer{position:absolute;inset:0;overflow:hidden}
 
 /* 1-4. the alley */
-#alley{--a:.5581;--sw:max(100%,calc(100svh*var(--a)));--sh:max(100svh,calc(100vw/var(--a)));--lx:24.87%;--ly:5.09%;--lh:14.53%;transform-origin:50% 30%;will-change:transform,opacity}
+#alley{--a:.5581;--sw:max(100%,calc(100vh*var(--a)));--sh:max(100vh,calc(100vw/var(--a)));--lx:24.87%;--ly:5.09%;--lh:14.53%;transform-origin:50% 30%;will-change:transform,opacity}
 @media (min-aspect-ratio:9/10){#alley{--a:1.7917;--lx:40.59%;--ly:4.43%;--lh:18.23%}}
 #alley .bg img{object-fit:cover}
-#night{position:absolute;inset:0;z-index:3;pointer-events:none;--r:-40vmax;--lpx:20vw;--lpy:12svh;
+#night{position:absolute;inset:0;z-index:3;pointer-events:none;--r:-40vmax;--lpx:20vw;--lpy:12vh;
   background:radial-gradient(circle at var(--lpx) var(--lpy),rgba(3,5,10,0) 0,rgba(3,5,10,0) var(--r),rgba(3,5,10,.84) calc(var(--r) + 40vmax))}
 #veil{position:absolute;inset:0;z-index:20;background:#000;pointer-events:none;transition:opacity 1.6s ease}
 #rain{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
@@ -74,16 +77,16 @@ img{user-select:none;-webkit-user-drag:none}
 .rig[data-m=B] .m-B,.rig[data-m=C] .m-C,.rig[data-m=D] .m-D,.rig[data-m=E] .m-E,.rig[data-m=F] .m-F,.rig[data-m=G] .m-G,.rig.blink .ey{visibility:visible}
 .rig[data-p=nod] .mo,.rig[data-p=nod] .ey{visibility:hidden!important}
 @keyframes breath{50%{transform:scale(1.007)}}
-#alley .rig{z-index:2;bottom:0;height:min(64svh,128vw);left:50%;transform:translateX(-38%)}
-@media (min-aspect-ratio:9/10){#alley .rig{height:84svh;left:48%;transform:none}}
+#alley .rig{z-index:2;bottom:0;height:min(64vh,128vw);left:50%;transform:translateX(-38%)}
+@media (min-aspect-ratio:9/10){#alley .rig{height:84vh;left:48%;transform:none}}
 /* the words he says */
-.say{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:70px max(5vw,18px) max(26px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;
+.say{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:70px max(5vw,18px) calc(max(26px,env(safe-area-inset-bottom)) + var(--bar));text-align:center;pointer-events:none;
   background:linear-gradient(0deg,#03050ad9 0%,#03050a99 55%,transparent 100%)}
 .say p{font-weight:800;font-size:clamp(28px,7vw,44px);line-height:1.3;color:#fff;text-shadow:0 2px 10px #000;max-width:20em;margin-inline:auto;transition:opacity .25s}
 .say small{display:block;margin-top:8px;font-size:18px;color:var(--flame);opacity:0;transition:opacity .6s}
 .say small.on{opacity:1;animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{opacity:.55}}
-#down{position:absolute;z-index:7;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);color:var(--flame);font-size:18px;font-weight:800;opacity:0;transition:opacity .8s;text-decoration:none;padding:6px 18px;pointer-events:none}
+#down{position:absolute;z-index:7;left:50%;bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--bar));transform:translateX(-50%);color:var(--flame);font-size:18px;font-weight:800;opacity:0;transition:opacity .8s;text-decoration:none;padding:6px 18px;pointer-events:none}
 #down.on{opacity:1;pointer-events:auto;animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{50%{transform:translate(-50%,6px)}}
 
@@ -91,9 +94,10 @@ img{user-select:none;-webkit-user-drag:none}
 #cityL{background:#0b1019;opacity:0;visibility:hidden}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #world img{display:block;width:100%;height:100%}
+#cityL .dim{position:absolute;inset:0;background:rgba(3,6,14,.42);pointer-events:none}   /* the night is deeper: the trail and the lit houses stand out */
 #trail{position:absolute;left:0;top:0;height:100%;pointer-events:none;will-change:transform}
 #cityL .edge{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 80%,#0b1019e6 100%)}
-#steps{z-index:2;position:absolute;left:0;right:0;bottom:0;padding:0 max(5vw,18px) max(24px,env(safe-area-inset-bottom));display:grid;justify-items:center;pointer-events:none}
+#steps{z-index:2;position:absolute;left:0;right:0;bottom:0;padding:0 max(5vw,18px) calc(max(24px,env(safe-area-inset-bottom)) + var(--bar));display:grid;justify-items:center;pointer-events:none}
 .stp{grid-area:1/1;max-width:560px;width:100%;background:#0a0d14e6;border:1px solid #f2b54455;border-radius:22px;padding:18px 22px;display:grid;gap:4px;
   opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s}
 .stp.on{opacity:1;transform:none}
@@ -117,9 +121,9 @@ img{user-select:none;-webkit-user-drag:none}
 #warm{position:absolute;inset:0;z-index:11;background:radial-gradient(circle at 50% 50%,#fff1d0,#f3b56a 60%,#5a3416);opacity:0;pointer-events:none}
 
 /* ---------- 7-10. the warm room: it waits under the camera, and appears when we come through the door ---------- */
-#room{position:relative;z-index:1;margin-top:-150svh;background:var(--warm)}
-.scene{position:sticky;top:0;height:100svh;overflow:hidden;--a:.5581;--sw:max(100%,calc(100svh*var(--a)));--sh:max(100svh,calc(100vw/var(--a)))}
-.scene .cover{top:calc(52svh - var(--sh)*.78)}
+#room{position:relative;z-index:1;margin-top:-150vh;background:var(--warm)}
+.scene{position:sticky;top:0;height:100vh;overflow:hidden;--a:.5581;--sw:max(100%,calc(100vh*var(--a)));--sh:max(100vh,calc(100vw/var(--a)))}
+.scene .cover{top:calc(52vh - var(--sh)*.78)}
 .scene .bg img{object-fit:cover}
 .scene .fg{clip-path:polygon(0 78%,84.5% 78%,97% 88.5%,97% 100%,0 100%)}
 .scene .win{position:absolute;left:7%;top:34%;width:24%;height:22%;border-radius:40% 40% 4px 4px;background:radial-gradient(60% 50% at 50% 60%,#ffe8b8,#f6b77a 55%,#e9a27a00 100%);opacity:0;transition:opacity 3s}
@@ -133,7 +137,7 @@ img{user-select:none;-webkit-user-drag:none}
   background:radial-gradient(circle,rgba(255,200,110,.55) 0,rgba(255,160,70,.18) 34%,rgba(255,150,60,0) 66%);animation:flick 2.7s steps(12) infinite}
 #tl.gulp img{animation:gulp .35s ease-out}
 @keyframes gulp{40%{transform:scale(1.12)}}
-.scene .bottom{position:absolute;left:0;right:0;bottom:0;height:52svh;background:linear-gradient(180deg,#1a110a00 0,#140c06 30%)}
+.scene .bottom{position:absolute;left:0;right:0;bottom:0;height:52vh;background:linear-gradient(180deg,#1a110a00 0,#140c06 30%)}
 @media (min-aspect-ratio:9/10){
   .scene{--a:1.7917}
   .scene .cover{top:auto;bottom:0}
@@ -147,14 +151,14 @@ img{user-select:none;-webkit-user-drag:none}
 #room.dawn .fire{opacity:.25;animation:none;transition:opacity 3s}
 .roomsay{position:absolute;z-index:4;left:0;right:0;top:0;padding:max(66px,calc(env(safe-area-inset-top) + 56px)) max(5vw,18px) 40px;text-align:center;pointer-events:none;background:linear-gradient(180deg,#140c06cc 0%,#140c0666 60%,transparent)}
 .roomsay p{font-weight:800;font-size:clamp(24px,6vw,38px);line-height:1.3;color:#fff;text-shadow:0 2px 10px #000;max-width:20em;margin-inline:auto;min-height:1.3em}
-.gap{height:50svh}
+.gap{height:50vh}
 /* the panel: on the phone it lies over the table under him; on a wide screen it stands on the right */
-#panel{position:relative;z-index:5;margin-top:-44svh;padding:30px max(5vw,18px) 60px;display:grid;gap:16px;min-height:44svh;
+#panel{position:relative;z-index:5;margin-top:-50vh;padding:30px max(5vw,18px) 60px;display:grid;gap:16px;min-height:44vh;
   background:linear-gradient(180deg,#140c0600 0,#140c06ee 46px,#140c06 120px)}
 #panel>.pane{width:100%;max-width:620px;margin-inline:auto}
 @media (min-aspect-ratio:9/10){
   .roomsay{top:auto;bottom:0;padding:50px 34px 26px;right:min(520px,40vw);background:linear-gradient(0deg,#140c06d9 0%,#140c0699 55%,transparent)}
-  #panel{width:min(520px,40vw);min-height:100svh;margin-top:-100svh;align-content:center;padding:90px 34px 40px;background:linear-gradient(270deg,#140c06f2 60%,#140c0600)}
+  #panel{width:min(520px,40vw);min-height:100vh;margin-top:-100vh;align-content:center;padding:90px 34px 40px;background:linear-gradient(270deg,#140c06f2 60%,#140c0600)}
 }
 .pane[hidden]{display:none}
 .pane{display:grid;gap:14px}
@@ -177,8 +181,9 @@ img{user-select:none;-webkit-user-drag:none}
 .choice.big.in{animation:callme 2.8s 1.6s ease-in-out infinite}
 .choice.big.in:hover{background:linear-gradient(180deg,#3b9862,#2a7248)}
 @keyframes callme{50%{box-shadow:0 0 0 7px #4dbb7833,0 0 34px #4dbb7855}}
-#pChoose h3{opacity:0;transform:translateY(12px);transition:opacity .7s,transform .7s}
-#pChoose.live h3{opacity:1;transform:none}
+#pChoose h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* he says it (and it is written over him): not twice */
+#pChoose .dialect,#pChoose .safe{opacity:0;transition:opacity .8s}
+#pChoose.all .dialect,#pChoose.all .safe{opacity:1}
 #panel>.pane:not([hidden]){animation:paneIn .5s cubic-bezier(.2,.8,.3,1) both}
 @keyframes paneIn{from{opacity:0;transform:translateY(16px)}}
 .dialect{color:var(--soft);font-size:19px;text-align:center}
@@ -237,7 +242,7 @@ input[type=email]{min-height:56px;padding:10px 16px;border-radius:16px;border:1p
 .price{font-size:36px;font-weight:800}
 footer{position:relative;z-index:1;color:var(--soft);font-size:16px;border-top:1px solid var(--line);background:var(--night)}
 footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);display:grid;gap:6px}
-@media (prefers-reduced-motion:reduce){.rig,.rig .inner,.halo,#lamp::before,#down.on,#room .fire,#tl .glow,.say small.on,.choice,.choice .ic,.choice::after,#panel>.pane{animation:none!important}.choice,#pChoose h3{opacity:1;transform:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.rig,.rig .inner,.halo,#lamp::before,#down.on,#room .fire,#tl .glow,.say small.on,.choice,.choice .ic,.choice::after,#panel>.pane{animation:none!important}.choice,#pChoose .dialect,#pChoose .safe{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -262,6 +267,7 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
   <!-- 5 the yellow dot -->
   <div class="layer" id="cityL" aria-label="كيف بتصير حكايتك حلقة">
     <div id="world"><img src="media/city.webp" alt="مدينة قديمة بالليل من فوق" decoding="async" fetchpriority="low"></div>
+    <div class="dim"></div>
     <canvas id="trail" aria-hidden="true"></canvas>
     <div class="edge"></div>
     <div id="steps">
@@ -382,6 +388,8 @@ footer .wrap{max-width:900px;margin-inline:auto;padding:30px max(5vw,20px);displ
 <script>
 {
 const $=id=>document.getElementById(id);
+/* the page always opens at the dark alley (Chrome brought it back half-way down) */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lite=(navigator.hardwareConcurrency||8)<=4;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -393,15 +401,17 @@ let W=innerWidth,H=innerHeight;
 const POSES=['base','point','hands','nod'],MOUTHS='BCDEFG';
 function buildRig(el,lazy){
   const inner=el.querySelector('.inner');
-  for(const p of POSES){const i=new Image();i.className='p p-'+p;i.alt='';i.decoding='async';if(lazy||p==='hands'||p==='nod')i.loading='lazy';i.src='media/hero_'+p+'.webp';inner.appendChild(i)}
+  const IM={};for(const p of POSES){const i=new Image();i.className='p p-'+p;i.alt='';i.decoding='async';if(lazy)i.loading='lazy';i.src='media/hero_'+p+'.webp';inner.appendChild(i);IM[p]=i}
+  const ready=p=>{const i=IM[p];return !i||(i.complete&&i.naturalWidth>0)};
+  const when2=(p,fn)=>{if(ready(p))fn();else IM[p].decode().then(fn,()=>{})};
   for(const m of MOUTHS){const i=new Image();i.className='mo m-'+m;i.alt='';i.src='media/mouth_'+m+'.webp';inner.appendChild(i)}
   const e=new Image();e.className='ey';e.alt='';e.src='media/eyes_closed.webp';inner.appendChild(e);
   if(!el.getAttribute('aria-label'))el.setAttribute('aria-label','بطل حكايا القنديل');
   el.setAttribute('role','img');
   const R={el,pose:el.dataset.p,nodT:0,
     mouth(m){if(el.dataset.m!==m)el.dataset.m=m},
-    set(p){R.pose=p;if(el.dataset.p!=='nod'||!R.nodT)el.dataset.p=p},
-    nod(){clearTimeout(R.nodT);el.dataset.p='nod';R.nodT=setTimeout(()=>{R.nodT=0;el.dataset.p=R.pose},650)}};
+    set(p){R.pose=p;when2(p,()=>{if(R.pose===p&&(el.dataset.p!=='nod'||!R.nodT))el.dataset.p=p})},
+    nod(){if(!ready('nod')){IM.nod.decode().catch(()=>{});return}clearTimeout(R.nodT);el.dataset.p='nod';R.nodT=setTimeout(()=>{R.nodT=0;el.dataset.p=R.pose},650)}};
   (function blink(){setTimeout(()=>{el.classList.add('blink');setTimeout(()=>{el.classList.remove('blink');blink()},130)},2200+Math.random()*3400)})();
   return R;
 }
@@ -418,6 +428,7 @@ function openSound(){
   if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   AC=new C();master=AC.createGain();master.gain.value=1;master.connect(AC.destination);
   for(const k of ['l1','l2','l3','l4'])load(k,'media/voice_'+k+'.mp3').catch(()=>{});
+  for(let i=1;i<=4;i++)load('d'+i,'media/ding'+i+'.mp3').catch(()=>{});
   for(const [k,u] of [['rain','light_rain_loop'],['fire','lantern_crackle_loop'],['dawn','dawn_birds_loop']])
     load(k,'media/'+u+'.mp3').then(b=>{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(master);s.start();AMB[k]=g;ambTick()}).catch(()=>{});
 }
@@ -427,6 +438,8 @@ $('snd').addEventListener('click',e=>{e.stopPropagation();openSound();setSound(!
 let zone='rain',duck=1;
 function ambTick(){if(!AC)return;for(const k in AMB){const t=(k===zone?VOL[k]:0)*duck;AMB[k].gain.setTargetAtTime(t,AC.currentTime,.6)}}
 function setZone(z){if(z!==zone){zone=z;ambTick()}}
+/* a house lights up: a soft bell, one note higher each house; the 4th at the end of the road */
+function ding(i){if(!AC||!soundOn||!BUF['d'+i])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF['d'+i];g.gain.value=i===4?.7:.6;s.connect(g).connect(master);s.start()}
 
 /* ---------- he speaks: real voice + the mouth of every 40 ms ---------- */
 let talk=null;
@@ -467,13 +480,15 @@ const trip=$('trip'),cam=$('cam');
 const A1=.8,B1=4.0,C1=4.6,D1=5.6,E1=6.4,PEND=.9;   // rise | dot walks | zoom into the dot | door opens | through the doorway
 let tripTop=0;const measure=()=>{tripTop=trip.getBoundingClientRect().top+scrollY};
 const S=()=>clamp((scrollY-tripTop)/H,0,E1);
+let sv=0;   // where the picture is: it walks to the stop at its own calm speed, whatever the finger does
 
 /* ---------- 1-4. dark, ask, light, welcome ---------- */
 const alley=$('alley'),night=$('night'),sayA=$('sayA');
 let lit=false,asked=false,welcomed=false;
 requestAnimationFrame(()=>requestAnimationFrame(()=>$('veil').style.opacity=0));
 let tapped=false;
-function hintAfterTap(){if(tapped)return;tapped=true;$('tapHint').textContent='اكبس عالقنديل 👆';$('tapHint').classList.add('on')}
+function hintAfterTap(){if(tapped||lit)return;tapped=true;$('tapHint').textContent='اكبس عالقنديل 👆';$('tapHint').classList.add('on')}
+function sayDown(){$('tapHint').classList.remove('on');if(sayA.textContent!=='انزل لتحت 👇')sayA.textContent='انزل لتحت 👇'}
 /* the lantern in the alley's own pixels (transforms of the camera do not change these) */
 let LP={x:0,y:0};
 function placeNight(){const l=$('lamp'),w=$('lampwrap');LP={x:w.offsetLeft+l.offsetLeft,y:w.offsetTop+l.offsetTop+l.offsetHeight*.6};
@@ -493,20 +508,20 @@ function light(byHand){
     night.style.setProperty('--r',(-40+e*190).toFixed(1)+'vmax');
     if(k<1)requestAnimationFrame(spread);else night.style.display='none'})(t0);
   rigA.set('base');
-  if(byHand)setTimeout(welcome,900);else sayA.textContent='انزل لتحت 👇';
+  if(byHand)setTimeout(welcome,900);else sayDown();
 }
 $('lamp').addEventListener('click',e=>{e.stopPropagation();if(!AC)firstTap();light(true)});
 function welcome(){
   if(welcomed)return;welcomed=true;
   when('l2',()=>{
-    if(S()>.25)return;
+    if(sv>.25)return;
     setTimeout(()=>$('down').classList.add('on'),3000);
     say('l2',rigA,sayA,{tick:(t,T)=>{const w=T.L.words;
         // open hands while he says «يمكن حكايتك تعلّم حدا، ويمكن ترتاح...», back for the last sentence
         const a=w[9][1],b=w[19][1];rigA.set(t>a&&t<b?'hands':'base')},
-      end:()=>{rigA.set('base');setTimeout(()=>rigA.nod(),250);sayA.textContent='انزل لتحت 👇'}})});
+      end:()=>{rigA.set('base');setTimeout(()=>rigA.nod(),250);sayDown()}})});
 }
-$('down').addEventListener('click',e=>{e.preventDefault();scrollTo({top:tripTop+H*(A1+.35),behavior:reduce?'auto':'smooth'})});
+$('down').addEventListener('click',e=>{e.preventDefault();goStop(1);jumpTo(1)});
 
 /* ---------- rain (only while the alley is on screen) ---------- */
 const rc=$('rain'),rx=rc.getContext('2d');let rainVis=true,rainLoop=0;
@@ -531,13 +546,14 @@ function rainOn(v){v=v&&!reduce;if(v===rainVis&&(rainLoop||!v))return;rainVis=v;
 /* ---------- 5. the dot walks the alleys ---------- */
 const cityL=$('cityL'),world=$('world'),tc=$('trail'),tx=tc.getContext('2d'),stps=[...document.querySelectorAll('.stp')];
 let cum=[],tot=0;
-function prepPath(){cum=[0];const p=PATH.pts;for(let i=1;i<p.length;i++)cum.push(cum[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));tot=cum[cum.length-1];setPS()}
+function prepPath(){cum=[0];const p=PATH.pts;for(let i=1;i<p.length;i++)cum.push(cum[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));tot=cum[cum.length-1];setPS();setStops()}
 /* the dot starts where the road is already a fifth down the screen: the picture's top edge is never shown */
 let PS=0;function setPS(){if(!PATH||!tot)return;const yT=.2*H/(worldW()/1536),p=PATH.pts;let i=0;while(i<p.length-1&&p[i][1]<yT)i++;PS=Math.min(cum[i]/tot,PATH.st[0][2]-.03)}
 /* the city is bigger than the screen: the camera flies after the dot (left, right, down) and leans in when you scroll fast.
    The trail is drawn on a strip that follows the dot, not on the whole screen. */
 const worldW=()=>W<760?W*2.4:W*1.5;
-let SW=0,TD=1;function sizeTrail(){TD=Math.min(devicePixelRatio,1.5);const sc=worldW()/1536*1.25;SW=Math.min(W,Math.round(2*(270*sc+110)));tc.style.width=SW+'px';tc.width=SW*TD;tc.height=H*TD;
+let SW=0,TD=1;function sizeTrail(){TD=Math.min(devicePixelRatio,1.5);SW=W;   // the whole screen: a strip cut the light when we zoom in («image 2»)
+ tc.style.width=SW+'px';tc.width=SW*TD;tc.height=H*TD;
   const ww=worldW();world.style.width=ww+'px';world.style.height=(2752*ww/1536)+'px'}
 function pointAt(s){const p=PATH.pts;let i=1;while(i<cum.length-1&&cum[i]<s)i++;const k=(s-cum[i-1])/((cum[i]-cum[i-1])||1);return [p[i-1][0]+(p[i][0]-p[i-1][0])*k,p[i-1][1]+(p[i][1]-p[i-1][1])*k,i]}
 /* p: how far the dot walked (0-1); zx: extra zoom around the dot; pull: how much the dot moves to the middle of the screen;
@@ -555,9 +571,12 @@ function render(p,zx,pull,dot,cards){
   tx.setTransform(TD,0,0,TD,0,0);tx.globalCompositeOperation='source-over';tx.clearRect(0,0,SW,H);tx.translate(-so,0);
   const P=PATH.pts,X=q=>q[0]*SC+OX,Y=q=>q[1]*SC+OY,u=Math.max(.8,SC*1.6),uD=u,uL=Math.max(.8,sc0*1.6*Math.min(zx,1.7));
   tx.globalCompositeOperation='lighter';
-  for(const st of PATH.st){const on=p>=st[2]-.004,gx=st[0]*SC+OX,gy=st[1]*SC+OY,R=(on?95:30)*uL;if(gy<-R||gy>H+R)continue;
-    const g=tx.createRadialGradient(gx,gy,0,gx,gy,R);g.addColorStop(0,on?'rgba(255,220,150,.95)':'rgba(255,200,120,.22)');g.addColorStop(.3,on?'rgba(255,175,80,.5)':'rgba(255,170,80,.07)');g.addColorStop(1,'rgba(255,150,60,0)');
-    tx.fillStyle=g;tx.beginPath();tx.arc(gx,gy,R,0,7);tx.fill()}
+  const tn=performance.now();
+  PATH.st.forEach((st,i)=>{const on=p>=st[2]-.004,age=IGN[i]?(tn-IGN[i])/1000:9,pu=on&&age<1.4?Math.pow(1-age/1.4,2):0;
+    const gx=st[0]*SC+OX,gy=st[1]*SC+OY,R=(on?140:30)*uL*(1+pu*.7);if(gy<-R||gy>H+R)return;
+    const g=tx.createRadialGradient(gx,gy,0,gx,gy,R);g.addColorStop(0,on?'rgba(255,240,200,1)':'rgba(255,200,120,.22)');g.addColorStop(.22,on?`rgba(255,200,100,${(.8+pu*.2).toFixed(2)})`:'rgba(255,170,80,.07)');g.addColorStop(.55,on?'rgba(255,150,50,.28)':'rgba(255,150,60,0)');g.addColorStop(1,'rgba(255,140,50,0)');
+    tx.fillStyle=g;tx.beginPath();tx.arc(gx,gy,R,0,7);tx.fill();
+    if(on){const r2=R*.32,h2=tx.createRadialGradient(gx,gy,0,gx,gy,r2);h2.addColorStop(0,`rgba(255,250,230,${(.7+pu*.3).toFixed(2)})`);h2.addColorStop(1,'rgba(255,220,150,0)');tx.fillStyle=h2;tx.beginPath();tx.arc(gx,gy,r2,0,7);tx.fill()}})
   if(p>PS+.001){
     tx.lineCap='round';tx.lineJoin='round';
     let i0=1;while(i0<idx&&(Y(P[i0])<-80||cum[i0]<PS*tot))i0++;
@@ -604,7 +623,11 @@ function doorDraw(open,fly,arrive){
   const fw=720*s,fh=1280*s,bx=(w-fw)/2,by=(h-fh)/2;
   const px=bx+.665*fw,py=by+.56*fh;                               // the open doorway, where the fire is
   const f=eo(fly),z=(1+fly*fly*3.5)*arrive;
-  const cx=px+(w/2-px)*f,cy=py+(h/2-py)*f;
+  let cx=px+(w/2-px)*f,cy=py+(h/2-py)*f;
+  // the picture always covers the screen: no dark edge while we fly in
+  const Lx=cx+(bx-px)*z,Rx=cx+(bx+fw-px)*z,Ty=cy+(by-py)*z,By=cy+(by+fh-py)*z;
+  if(fw*z>=w){if(Lx>0)cx-=Lx;else if(Rx<w)cx+=w-Rx}
+  if(fh*z>=h){if(Ty>0)cy-=Ty;else if(By<h)cy+=h-By}
   dx2.imageSmoothingQuality='high';dx2.save();dx2.translate(cx,cy);dx2.scale(z,z);dx2.translate(-px,-py);dx2.drawImage(im,bx,by,fw,fh);dx2.restore();
 }
 
@@ -613,17 +636,18 @@ const spark=$('spark'),sparkG=[...spark.children],flash=$('flash');
 const trailPts=[];
 
 /* ---------- one loop for the whole trip ---------- */
-let glowBoost=1,loop=0,prev=0,lastS=-1,cur=0,zoom=1,camGone=false,asked3=false,vis={};
+let glowBoost=1,loop=0,prev=0,lastS=-1,cur=0,zoom=1,camGone=false,asked3=false,vis={},litN=0,endRung=false,back=false;const IGN=[];
 function show(el,on){if(vis[el.id]!==on){vis[el.id]=on;el.style.visibility=on?'visible':'hidden'}}
 function kick(){if(!loop){prev=performance.now();loop=requestAnimationFrame(frame)}}
 function frame(now){
   loop=0;
   const dt=Math.min(.05,Math.max(.001,(now-prev)/1000));prev=now;
-  const s=S();let busy=false;
+  const s=svNow(now);let busy=!!tw;
   /* 1. the camera rises above the alley */
   const k=clamp(s/A1),ek=sm(0,1,k);
   if(k<1){alley.style.transform=`translate3d(0,${(ek*.03*H).toFixed(1)}px,0) scale(${(1+ek*.12).toFixed(4)})`;alley.style.opacity=(1-sm(.25,.75,k)).toFixed(3)}
   show(alley,k<1);rainOn(k<.3);rc.style.opacity=(1-sm(.1,.3,k)).toFixed(3);
+  if(k>.02)$('tapHint').classList.remove('on');
   if(k>.22){if(talk&&talk.rig===rigA)stopTalk();if(!lit)light(false)}
   /* 2. the dot */
   const e=clamp((s-B1)/(C1-B1));
@@ -631,8 +655,7 @@ function frame(now){
   if(PATH&&cityVis){
     cityL.style.opacity=sm(.12,.6,k).toFixed(3);
     const tg=(PS+clamp((s-A1)/(B1-A1))*(PEND-PS))*tot,prevCur=cur;
-    if(k<1)cur=tg;else{cur+=(tg-cur)*Math.min(1,dt*6);if(Math.abs(tg-cur)<.3)cur=tg}
-    if(Math.abs(tg-cur)>.3)busy=true;
+    cur=tg;   // the stops already move it smoothly
     const walking=k>=1&&e<=0;
     const speed=walking?Math.abs(cur-prevCur)/dt/tot:0;
     const zt=1+(reduce?0:Math.min(.28,speed*.9));
@@ -640,7 +663,12 @@ function frame(now){
     // rising: the city comes from close to far; at the end: we fall into the dot
     const zx=(1+(1-eo(k))*1.3)*(1+e*e*e*9),pull=sm(0,1,e);glowBoost=1+e*e*6;
     const t=sm(.06,.9,k);                                         // the spark's flight
-    const [ex,ey]=render(cur/tot,zx,pull,!lit||t>=1,k>=1&&e<=0);if(k>.5&&sayA.textContent!=='انزل لتحت 👇')sayA.textContent='انزل لتحت 👇';
+    /* a house lights up: a bell, and its light jumps */
+    const pn=cur/tot;let n=0;PATH.st.forEach(st=>{if(pn>=st[2]-.004)n++});
+    if(n>litN&&!back){for(let i=litN;i<n;i++)IGN[i]=now;ding(n)}litN=n;
+    if(IGN.some(t=>t&&now-t<1400))busy=true;
+    if(e>.3&&!endRung&&!back){endRung=true;ding(4)}if(e<.05)endRung=false;
+    const [ex,ey]=render(pn,zx,pull,!lit||t>=1,k>=1&&e<=0);if(k>.5)sayDown();
     /* the spark */
     if(lit&&k>.04&&k<1){
       const sa=1+ek*.12,ty=ek*.03*H,oy=.3*H;
@@ -659,7 +687,7 @@ function frame(now){
     doorL.style.opacity=(s<C1?sm(.6,1,e):1).toFixed(3);
     const open=clamp((s-C1-.1)/(D1-C1-.1)),fly=clamp((s-D1)/(E1-D1)),arrive=1+(1-sm(C1-.25,C1+.5,s))*.3;
     doorDraw(open,fly,arrive);
-    warm.style.opacity=sm(.25,.7,fly).toFixed(3);
+    warm.style.opacity=(sm(.25,.7,fly)*(back?.3:1)).toFixed(3);   // going back up: only a little warm light, not a yellow screen
     const g=1-sm(.72,1,fly);cam.style.opacity=g.toFixed(3);
     const gone=g<=0;if(gone!==camGone){camGone=gone;cam.style.visibility=gone?'hidden':'visible'}
   }else{warm.style.opacity='0';if(camGone){camGone=false;cam.style.visibility='visible'}cam.style.opacity='1'}
@@ -669,22 +697,49 @@ function frame(now){
   if(s>B1-1.2&&!doorLoading)loadDoor();
   if(busy||Math.abs(s-lastS)>1e-5){lastS=s;loop=requestAnimationFrame(frame)}
 }
-addEventListener('scroll',kick,{passive:true});
-/* the camera is 100svh tall: the phone's bar coming and going does not resize anything */
+/* ---------- stops: one swipe = one step, played at a calm speed (Mohammed 2026-12-07: «it's too fast… messy») ----------
+   alley -> above the city -> house 1 -> house 2 -> house 3 -> the door -> the door open -> the room.
+   The finger moves the page; the picture walks to the next stop at its own speed. When the finger stops, the page is put
+   back exactly on that stop (nobody sees it: the camera is fixed). In the room the page scrolls freely. */
+let STOPS=[0,A1,C1+.12,D1,E1],ci=0,tw=null,gest=false,touching=false,endT=0,fixing=false;
+const stopsEl=document.createElement('div');stopsEl.id='stops';trip.appendChild(stopsEl);
+function setStops(){const st=PATH&&tot?PATH.st.map(x=>A1+clamp((x[2]+.012-PS)/(PEND-PS))*(B1-A1)):[];
+  STOPS=[0,A1,...st,C1+.12,D1,E1];stopsEl.innerHTML=STOPS.map(v=>`<i style="top:${(v*H).toFixed(0)}px"></i>`).join('')}
+function nearStop(v){let b=0;STOPS.forEach((x,i)=>{if(Math.abs(x-v)<Math.abs(STOPS[b]-v))b=i});return b}
+function goStop(i){i=clamp(i,0,STOPS.length-1);if(i===ci&&tw)return;back=i<ci||STOPS[i]<sv;ci=i;const to=STOPS[i],d=Math.abs(to-sv);
+  tw={a:sv,b:to,t0:performance.now(),d:reduce?120:Math.min(2600,Math.max(900,d/.45*1000))};kick()}
+function svNow(now){if(!tw)return sv;const q=clamp((now-tw.t0)/tw.d);sv=tw.a+(tw.b-tw.a)*sm(0,1,q);if(q>=1){sv=tw.b;tw=null}return sv}
+function jumpTo(i){const y=Math.round(tripTop+STOPS[i]*H);if(Math.abs(scrollY-y)>2){fixing=true;scrollTo({top:y,behavior:'instant'});setTimeout(()=>fixing=false,60)}}
+const inRoom=()=>scrollY>tripTop+E1*H+4;
+function onScroll(){
+  if(fixing)return;const last=STOPS.length-1;
+  const room=inRoom(),s=room?E1+1:S();
+  if(!gest){
+    if(s>STOPS[ci]+.05&&ci<last){gest=true;goStop(ci+1)}             // even a strong swipe goes ONE stop
+    else if(!room&&s<STOPS[ci]-.05&&ci>0){gest=true;goStop(ci-1)}}
+  clearTimeout(endT);endT=setTimeout(scrollEnd,170)}
+function scrollEnd(){if(touching){endT=setTimeout(scrollEnd,170);return}
+  const was=gest;gest=false;
+  if(was||!inRoom())jumpTo(ci)}   // the page goes back exactly onto the stop the picture is walking to (in the room: free)
+addEventListener('scroll',()=>{onScroll();kick()},{passive:true});
+addEventListener('touchstart',()=>{touching=true},{passive:true});
+addEventListener('touchend',()=>{touching=false},{passive:true});addEventListener('touchcancel',()=>{touching=false},{passive:true});
+/* the camera is as tall as the whole screen (100vh): the phone's bar coming and going does not resize anything */
 let sizedW=0,sizedH=0;
 function resize(){W=innerWidth;H=cam.clientHeight||innerHeight;measure();
   if(W!==sizedW||H!==sizedH){sizedW=W;sizedH=H;sizeRain();sizeTrail();sizeDoor()}
-  placeNight();setPS();lastS=-1;kick()}
-addEventListener('resize',resize);addEventListener('load',()=>{measure();kick();setTimeout(loadDoor,4000)});
-resize();
+  placeNight();setPS();setStops();lastS=-1;kick()}
+addEventListener('resize',resize);addEventListener('load',()=>{measure();scrollTo(0,0);kick();setTimeout(loadDoor,4000)});
+resize();scrollTo(0,0);
 
 /* ---------- 7. «كيف بدك تحكيلي؟» ---------- */
 const sayR=$('sayR');
 const CH=[...document.querySelectorAll('#pChoose .choice')];
-function revealCh(){$('pChoose').classList.add('live');CH.forEach((c,i)=>setTimeout(()=>c.classList.add('in'),i*160))}
+function revealCh(){$('pChoose').classList.add('live');CH.forEach((c,i)=>setTimeout(()=>c.classList.add('in'),i*160));setTimeout(()=>$('pChoose').classList.add('all'),700)}
 function askHow(){asked3=true;setTimeout(revealCh,9000);   // never left empty, even if the voice does not play
   when('l3',()=>{$('pChoose').classList.add('live');say('l3',rigR,sayR,{tick:(t,T)=>{rigR.set(t>T.L.words[3][1]-.1?'hands':'base');
-      for(const c of CH)if(t>=T.L.words[+c.dataset.w][1]-.05)c.classList.add('in')},   // each way lights up when he says it
+      for(const c of CH)if(t>=T.L.words[+c.dataset.w][1]-.05)c.classList.add('in');
+      if(CH.every(c=>c.classList.contains('in')))setTimeout(()=>$('pChoose').classList.add('all'),600)},   // each way lights up when he says it
     end:()=>{rigR.set('base');rigR.nod();revealCh()}})})}
 // opened lower on the page (a reload): ask when the room is on screen
 new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!asked3&&scrollY>tripTop+H*E1-2)askHow()},{threshold:[.3]}).observe($('panel'));
@@ -844,7 +899,7 @@ function miniRun(){
   })(T0);
 }
 
-window.__hk={rigA,rigR,light,say,get talk(){return talk},S,seg:{A1,B1,C1,D1,E1},get tripTop(){return tripTop},kick};
+window.__hk={rigA,rigR,light,say,get talk(){return talk},S,seg:{A1,B1,C1,D1,E1},get tripTop(){return tripTop},kick,get dbg(){return {sv,ci,STOPS,PS,p:cur/tot,litN,st:PATH&&PATH.st}}};
 }
 </script>
 </body>
